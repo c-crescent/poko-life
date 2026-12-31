@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { D, type HouseSize } from '../rules/data';
+  import { D, type HouseSize, type SpeciesName } from '../rules/data';
   import * as E from '../rules/engine';
   import { game, zoneName } from '../game.svelte';
   import Cost from './Cost.svelte';
+  import Select from './Select.svelte';
   import Sheet from './Sheet.svelte';
   import { ZONES } from './art';
   let { id, onclose }: { id: number; onclose: () => void } = $props();
@@ -26,8 +27,7 @@
     {#if busy}<p class="hot">Work is under way here.</p>{/if}
     <section class="card"><h3>Who lives here</h3>
       <p>{lodgers.join(', ') || 'Nobody yet'}</p>
-      {#if bring.length}<select value="" aria-label="Move someone in" onchange={e => { game.act({ type: 'move', who: e.currentTarget.value as (typeof bring)[number], home: id }); e.currentTarget.value = ''; }}>
-        <option value="">Move someone in</option>{#each bring as n (n)}<option value={n}>{n}{E.suits(s, n, h.zone) ? ' (likes this land)' : ''}</option>{/each}</select>{/if}
+      {#if bring.length}<Select label="Move someone in" placeholder="Move someone in" groups={[{ list: bring.map(n => ({ value: n, label: n, note: E.suits(s, n, h.zone) ? 'likes this land' : undefined, mon: n })) }]} onpick={who => game.act({ type: 'move', who: who as SpeciesName, home: id })} />{/if}
     </section>
     {#if next}<section class="card"><h3>Upgrade to a house for {next}</h3><Cost cost={D.HOUSE[next].cost} minutes={D.HOUSE[next].min} />
       <button disabled={busy || !E.canPay(s, D.HOUSE[next].cost)} onclick={() => { if (game.act({ type: 'upgrade', home: id })) onclose(); }}>Upgrade</button></section>{/if}

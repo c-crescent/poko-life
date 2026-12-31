@@ -11,6 +11,8 @@
 
   const s = $derived(game.s);
   const who = $derived(E.residents(s, h.id));
+  // One picture for both, so greeting someone fades the shadow into them here too.
+  const mon = $derived(h.type === 'hab' ? (h.visitor ?? who[0]) : undefined);
   const left = $derived(h.type === 'hab' ? D.HABITATS[h.hab].attracts.filter(a => !E.isTaken(s, a[0])).length : 0);
   const odds = $derived(E.vacant(s, h) ? Math.min(1, E.draw(s, h, E.period(s.t)).reduce((a, x) => a + x.p, 0)) : 0);
   const bed = $derived(s.homes.find(x => E.freeBeds(s, x) > 0 && !s.projects.some(p => p.kind === 'demolish' && p.home === x.id)));
@@ -19,11 +21,12 @@
 <div class={['card', { waiting: h.type === 'hab' && h.visitor }]}>
   <div class="row"><Tile icon={h.type === 'hab' ? HAB_ICON[h.hab] : HOUSE_ICON} /><h3 class="grow">{h.type === 'hab' ? h.hab : `House for ${h.size}`}</h3></div>
   {#if h.type === 'hab'}
+    {#if mon}
+      <div class="mid"><Sprite name={mon} size={80} hidden={!!h.visitor} alt={h.visitor ? 'Someone is waiting' : ''} />{#if !h.visitor}<strong>{mon}</strong><Hearts n={E.hearts(s, mon)} />{/if}</div>
+    {/if}
     {#if h.visitor}
-      <div class="mid"><Sprite name={h.visitor} size={80} hidden alt="Someone is waiting" /></div>
       <button class="main" onclick={() => game.greet(h.id)}>Greet visitor</button>
     {:else if who.length}
-      <div class="mid"><Sprite name={who[0]} size={80} /><strong>{who[0]}</strong><Hearts n={E.hearts(s, who[0])} /></div>
       {#if left && bed}<button onclick={() => game.act({ type: 'move', who: who[0], home: bed.id })}>Move to a house</button>{/if}
       <p class="dim">{left ? `${left} more could come once ${who[0]} moves out` : 'Nobody left to attract here'}</p>
     {:else}
@@ -41,7 +44,7 @@
 </div>
 
 <style>
-  .waiting { border: 2px solid var(--hot); }
+  .waiting { border-color: var(--hot); box-shadow: inset 0 0 0 1px var(--hot); }
   .mid { display: grid; justify-items: center; text-align: center; align-content: center; font-size: 14px; }
   .beds { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 6px; }
   .empty { border: 1px dashed var(--line); border-radius: 10px; color: var(--dim); }
