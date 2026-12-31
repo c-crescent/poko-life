@@ -37,7 +37,7 @@
 </div>
 
 <style>
-  .scene { position: relative; height: 190px; border-radius: 16px; overflow: hidden; }
+  .scene { position: relative; isolation: isolate; height: 190px; border-radius: 16px; overflow: hidden; }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .shade svg { filter: brightness(.82) saturate(.9); } .night svg { filter: brightness(.72); }
   .words { position: absolute; left: 10px; top: 10px; background: rgb(255 255 255 / .88); color: #1d2a22; border-radius: 10px; padding: 5px 10px; font-size: 14px; max-width: calc(100% - 20px); }
