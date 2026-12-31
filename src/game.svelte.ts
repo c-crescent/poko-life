@@ -18,6 +18,9 @@ class Game {
   arrival = $state<Arrival | null>(null);
   report = $state<Report | null>(null);
   note = $state('');
+  noteId = $state(0);
+  /* Goes up when a different game is loaded, so the zone screen starts afresh instead of animating the change. */
+  epoch = $state(0);
   /* Open in another tab. Only one tab may play, or they would overwrite each other's save. */
   elsewhere = $state(false);
   private playing = false;
@@ -29,7 +32,7 @@ class Game {
   idle = $derived(E.workers(this.s).filter(w => !E.taskOf(this.s, w)));
 
   say(text: string) {
-    this.note = text;
+    this.note = text; this.noteId++;
     clearTimeout(this.noteTimer);
     this.noteTimer = window.setTimeout(() => (this.note = ''), 6000);
   }
@@ -120,7 +123,7 @@ class Game {
     this.reset(); this.say('Save loaded.'); return true;
   }
   fresh() { this.s = E.create(seed()); this.reset(); this.say('New game started.'); }
-  private reset() { this.zone = 'meadow'; this.arrival = null; this.report = null; this.last = Date.now(); this.save(); }
+  private reset() { this.epoch++; this.zone = 'meadow'; this.arrival = null; this.report = null; this.last = Date.now(); this.save(); }
 }
 export const game = new Game();
 
@@ -139,11 +142,13 @@ export function projectName(p: Project) {
   }
 }
 export const taskKey = (k: Task | null) => (k ? [k.job, 'id' in k ? k.id : '', 'res' in k ? k.res : '', 'zone' in k ? k.zone : '', 'fire' in k && k.fire ? 'fire' : ''].join('|') : '');
+/* Gathering is faster where the land favours the resource. */
+export const taskNote = (s: State, k: Task) => (k.job === 'gather' && E.gatherRate(s, k.zone, k.res) > D.RATE.gather ? 'favoured' : undefined);
 export function taskName(s: State, k: Task | null) {
   if (!k) return 'Idle';
   switch (k.job) {
     case 'project': { const p = s.projects.find(p => p.id === k.id); return p ? (k.fire ? 'Make fire: ' : 'Work on: ') + projectName(p) + (p.kind === 'terra' ? `, ${zoneName(p.zone)}` : '') : 'Idle'; }
-    case 'gather': return `${RES_NAME[k.res]}, ${zoneName(k.zone)}${E.gatherRate(s, k.zone, k.res) > D.RATE.gather ? ' (favoured)' : ''}`;
+    case 'gather': return `${RES_NAME[k.res]}, ${zoneName(k.zone)}`;
     case 'craft': return `Craft ${k.res}`;
     case 'fire': return `Cook ${D.MEALS[k.res].toLowerCase()}`;
     case 'grow': return 'Grow crops';

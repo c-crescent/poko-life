@@ -9,13 +9,21 @@
   --on-accent: light-dark(#fff, #10271a);
   --soft: light-dark(#e0eadf, #29342c);
   --hot: light-dark(#b3420c, #ffab78);
+  /* Every movement uses these. Keep them in step with ui/motion.ts. */
+  --fast: 120ms; --mid: 200ms; --slow: 320ms; --reveal: 900ms;
+  --enter: cubic-bezier(.33, 1, .68, 1); --leave: cubic-bezier(.32, 0, .67, 0);
 }
+@media (prefers-reduced-motion: reduce) { :root { --fast: 0ms; --mid: 0ms; --slow: 0ms; --reveal: 0ms; } }
+/* Room for the scrollbar is always kept, so long and short screens line up. */
+html { scrollbar-gutter: stable; } html:has(dialog[open]) { overflow: hidden; }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
 h2 { font-size: 20px; margin: 0; } h3 { font-size: 16px; margin: 0; } p { margin: 0; }
-button, select, input, textarea { font: inherit; color: inherit; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); padding: 6px 12px; max-width: 100%; touch-action: manipulation; }
-select, textarea { width: 100%; }
-button { cursor: pointer; background: var(--soft); font-weight: 600; }
+button, input, textarea { font: inherit; color: inherit; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); padding: 6px 12px; max-width: 100%; touch-action: manipulation; }
+textarea { width: 100%; }
+button { cursor: pointer; background: var(--soft); font-weight: 600; transition: background-color var(--fast), border-color var(--fast), color var(--fast), opacity var(--fast), filter var(--fast), scale var(--fast) var(--enter); }
+button:active:not(:disabled) { scale: .96; filter: brightness(.94); }
+@media (hover: hover) { button:hover:not(:disabled, :active) { filter: brightness(.97); } }
 button:disabled { opacity: .5; cursor: default; }
 button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 button.plain { background: none; border-color: transparent; color: var(--accent); padding: 6px 4px; }
@@ -26,5 +34,5 @@ button.plain { background: none; border-color: transparent; color: var(--accent)
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; align-content: start; }
 .badge { background: var(--hot); color: light-dark(#fff, #2b1405); border-radius: 99px; font-size: 13px; font-weight: 700; padding: 0 7px; line-height: 20px; }
 progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 9px; overflow: hidden; background: var(--soft); display: block; }
-progress::-webkit-progress-bar { background: var(--soft); } progress::-webkit-progress-value { background: var(--accent); } progress::-moz-progress-bar { background: var(--accent); }
+progress::-webkit-progress-bar { background: var(--soft); } progress::-webkit-progress-value { background: var(--accent); transition: inline-size var(--slow) linear; } progress::-moz-progress-bar { background: var(--accent); transition: inline-size var(--slow) linear; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
