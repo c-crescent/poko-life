@@ -24,6 +24,7 @@ const TYPE_COLOUR: Record<PokeType, string> = {
 export const colourOf = (n: SpeciesName | 'Ditto') => (n === 'Ditto' ? '#a779c4' : TYPE_COLOUR[D.SPECIES[n].types[0]]);
 const base = import.meta.env.BASE_URL;
 export const spriteUrl = (n: SpeciesName | 'Ditto') => `${base}sprites/${DEX[n]}.png`;
+export const modelUrl = (n: SpeciesName | 'Ditto', kind: '' | '-large' | '-still' = '') => `${base}sprites/models${kind}/${DEX[n]}.webp`;
 export const movingUrl = (n: SpeciesName | 'Ditto') => `${base}sprites/moving/${DEX[n]}.gif`;
 
 export const RES_NAME: Record<Res, string> = {

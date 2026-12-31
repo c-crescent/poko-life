@@ -39,7 +39,7 @@
   <div class="controls">
     {#if s.zones.shore}<button class="speed" onclick={() => game.act({ type: 'speed', x: 3 - s.speed })} aria-label="Speed {s.speed}x. Switch to {3 - s.speed}x">{s.speed}x</button>{/if}
     <button class="ditto" disabled={hurrying || !s.ditto.charges} onclick={() => game.act({ type: 'boost' })} aria-label="Hurry Ditto, {s.ditto.charges} of 3 charges ready">
-      <span class="face"><Sprite name="Ditto" size={48} /></span><span><span class={['swap', { hurrying }]}><span>Hurry</span><span>Hurrying</span></span><span class="pips" aria-hidden="true">{#each [1, 2, 3] as i (i)}<i class={{ on: i <= s.ditto.charges }}></i>{/each}</span></span>
+      <span class="face"><Sprite name="Ditto" size={40} /></span><span><span class={['swap', { hurrying }]}><span>Hurry</span><span>Hurrying</span></span><span class="pips" aria-hidden="true">{#each [1, 2, 3] as i (i)}<i class={{ on: i <= s.ditto.charges }}></i>{/each}</span></span>
     </button>
   </div>
 </header>

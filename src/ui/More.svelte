@@ -2,6 +2,7 @@
   import { D } from '../rules/data';
   import { game } from '../game.svelte';
   import DevTools from './DevTools.svelte';
+  import LookPicker from './LookPicker.svelte';
 
   let code = $state('');
   const log = $derived(game.s.log.slice(-12).reverse());
@@ -15,6 +16,10 @@
 </script>
 
 <div class="stack">
+  <section class="card"><h2>Settings</h2>
+    <LookPicker where="scene" title="Pokémon in the zone scene" />
+    <LookPicker where="rest" title="Pokémon everywhere else" />
+  </section>
   <section class="card"><h2>Save</h2>
     <p>The game saves itself in this browser. A save code moves it to another device or keeps a backup.</p>
     {#if !installed}<p class="dim">On an iPhone, add the game to your home screen and play it there. Safari can delete a website's saves after 7 days without a visit. Copy your save code first, because the home screen game starts empty.</p>{/if}
