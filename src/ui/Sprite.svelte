@@ -2,11 +2,12 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import type { SpeciesName } from '../rules/data';
   import { devicePixelRatio } from 'svelte/reactivity/window';
-  import { MOVING_SIZE, colourOf, movingUrl, spriteUrl } from './art';
-  let { name, size = 64, hidden = false, alt = '' }: { name: SpeciesName | 'Ditto'; size?: number; hidden?: boolean; alt?: string } = $props();
-  /* Moving sprite first, then the still one, then a plain icon. */
+  import { MOVING_SIZE, colourOf, modelUrl, movingUrl, spriteUrl } from './art';
+  let { name, size = 64, hidden = false, pixel = false, alt = '' }: { name: SpeciesName | 'Ditto'; size?: number; hidden?: boolean; pixel?: boolean; alt?: string } = $props();
+  /* A picture of the 3D model, or with `pixel` the moving sprite. If that fails, the still sprite, then a plain icon. */
   let failed = $state(0);
-  const moving = $derived(!failed && !prefersReducedMotion.current);
+  const model = $derived(!pixel && !failed);
+  const moving = $derived(pixel && !failed && !prefersReducedMotion.current);
   /* Sprites are cropped tight and share one scale, so a Diglett stays smaller than an Onix. Each sprite pixel covers
      a whole number of screen pixels. The largest may spill a little outside the box, or drop to a smaller scale. */
   const [scale, crisp] = $derived.by(() => {
@@ -21,13 +22,15 @@
   {#if failed > 1}
     <span class={['stand-in', { hidden }]} role={alt ? 'img' : undefined} aria-label={alt || undefined} style="--c:{colourOf(name)};font-size:{size * 0.36}px">{hidden ? '?' : name.slice(0, 2)}</span>
   {:else}
-    <img class={{ hidden, crisp }} src={moving ? movingUrl(name) : spriteUrl(name)} {alt} style="width:{w}px;height:{h}px" draggable="false" onerror={() => (failed = moving ? 1 : 2)} />
+    <img class={{ hidden, model, crisp: crisp && !model }} src={model ? modelUrl(name) : moving ? movingUrl(name) : spriteUrl(name)} {alt} style={model ? '' : `width:${w}px;height:${h}px`} draggable="false" onerror={() => (failed = model || moving ? 1 : 2)} />
   {/if}
 </span>
 
 <style>
   .box { display: flex; justify-content: center; align-items: flex-end; flex: none; }
   img { display: block; flex: none; transition: filter var(--reveal) ease; } .crisp { image-rendering: pixelated; }
+  /* Models all fill the box, standing on its bottom edge. */
+  .model { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
   img.hidden { filter: brightness(0) opacity(.55); }
   @media (prefers-color-scheme: dark) { img.hidden { filter: brightness(0) invert(1) opacity(.45); } }
   .stand-in { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--c); color: #fff; font-weight: 700; scale: .75; }
