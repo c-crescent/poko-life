@@ -60,7 +60,9 @@ class Game {
     this.arrival = { name, hab: h.hab, plans: this.s.plans.slice(plans), group: this.s.groups[groups] ?? null };
   }
   greetNext() { const h = this.waiting.find(h => h.zone === this.zone) ?? this.waiting[0]; if (h) this.greet(h.id); }
-  collectGifts() { for (const who of this.gifts) if (!this.act({ type: 'gift', who })) return; }
+  giftsIn(z: Zone) { return this.gifts.filter(n => E.home(this.s, this.s.mons[n].home)?.zone === z); }
+  /* All at once. One that doesn't fit in storage stays, and the rest are still taken. */
+  collectGifts(z: Zone) { for (const who of this.giftsIn(z)) this.act({ type: 'gift', who }); }
   show(z: Zone) { if (this.s.zones[z]) this.zone = z; }
   step(by: number) { const open = ZONES.filter(z => this.s.zones[z]), z = open[open.indexOf(this.zone) + by]; if (z) this.zone = z; }
 

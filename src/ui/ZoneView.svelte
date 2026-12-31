@@ -3,7 +3,6 @@
   import { D } from '../rules/data';
   import * as E from '../rules/engine';
   import { game, zoneName } from '../game.svelte';
-  import Badge from './Badge.svelte';
   import BuildSheet from './BuildSheet.svelte';
   import Cost from './Cost.svelte';
   import HomeCard from './HomeCard.svelte';
@@ -11,6 +10,7 @@
   import ProjectCard from './ProjectCard.svelte';
   import Scene from './Scene.svelte';
   import TerraSheet from './TerraSheet.svelte';
+  import ZoneBadge from './ZoneBadge.svelte';
   import { ZONES } from './art';
   import { flipping, grow, popIn, popOut, screen, shrink } from './motion';
 
@@ -36,8 +36,10 @@
 
 <div class="stack" in:screen role="group" aria-label="Zone" ontouchstart={down} ontouchend={up}>
   <div class="tabs">
-    {#each ZONES as z (z)}
-      <button class={{ main: z === zone }} aria-pressed={z === zone} disabled={!s.zones[z]} onclick={() => game.show(z)}>{zoneName(z)}<Badge n={game.waiting.filter(h => h.zone === z).length} what="waiting" /></button>{/each}
+    {#each ZONES as z (z)}{const there = $derived(game.waiting.filter(h => h.zone === z))}{const gifts = $derived(game.giftsIn(z).length)}
+      <div class="tab"><button class={{ main: z === zone }} aria-pressed={z === zone} disabled={!s.zones[z]} onclick={() => game.show(z)}>{zoneName(z)}</button>
+        <div class="badges"><ZoneBadge kind="gift" n={gifts} label="Collect {gifts} {gifts > 1 ? 'gifts' : 'gift'} in the {zoneName(z)}" onclick={() => game.collectGifts(z)} />
+          <ZoneBadge kind="visitor" n={there.length} label="Greet a visitor in the {zoneName(z)}, {there.length} waiting" onclick={() => game.greet(there[0].id)} /></div></div>{/each}
   </div>
   {#key zone}<div in:screen={{ from }}><Scene {zone} /></div>{/key}
   {#each paths as z (z)}{const c = $derived(D.ZONES[z].path!)}
@@ -51,6 +53,8 @@
 {#if managing !== null}<ManageSheet id={managing} onclose={() => (managing = null)} />{/if}
 
 <style>
-  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .tabs button { position: relative; padding: 6px 2px; font-size: 15px; } .tabs :global(.badge) { position: absolute; top: -6px; right: -2px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .tab { position: relative; } .tab > button { width: 100%; padding: 6px 2px; font-size: 15px; }
+  /* Out of the way of the name, so nothing moves when one appears. */
+  .badges { position: absolute; top: -15px; right: -2px; display: flex; gap: 4px; }
   .cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } .cards > div { display: grid; }
 </style>
