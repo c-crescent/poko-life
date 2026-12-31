@@ -10,7 +10,7 @@ export default defineConfig({
     VitePWA({
       // A new version waits until the player taps Update, so it never reloads mid-visit.
       registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,gif,svg,webmanifest}'] },
       manifest: {
         name: 'Poko-Life', short_name: 'Poko-Life', description: 'Build habitats and see who moves in.',
         display: 'standalone', background_color: '#eef3ec', theme_color: '#2f7d4f',

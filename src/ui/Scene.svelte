@@ -31,7 +31,7 @@
     {#if land.wet > 0}<path d="M0 176Q50 168 100 176T200 176T300 176T400 176V200H0z" fill="#4a97cf" /><path d="M20 188h40M150 190h50M290 187h60" stroke="#fff" stroke-width="2" opacity=".6" />{/if}
   </svg>
   <div class="who" aria-hidden="true">
-    {#each here as n, i (n)}{const p = $derived(spot(i, here.length))}<span style="left:{p.x}%;bottom:{p.y}px;z-index:{40 - p.y};animation-delay:-{i * 0.7}s"><Sprite name={n} size={64} /></span>{/each}
+    {#each here as n, i (n)}{const p = $derived(spot(i, here.length))}<span style="left:{p.x}%;bottom:{p.y}px;z-index:{40 - p.y}"><Sprite name={n} size={64} /></span>{/each}
   </div>
   <div class="words"><h2>{zoneName(zone)}</h2><p>{listOf(words) || 'Neutral'} land{favours.length ? `. Good for ${listOf(favours)}` : ''}</p></div>
 </div>
@@ -42,8 +42,6 @@
   .shade svg { filter: brightness(.82) saturate(.9); } .night svg { filter: brightness(.72); }
   .words { position: absolute; left: 10px; top: 10px; background: rgb(255 255 255 / .88); color: #1d2a22; border-radius: 10px; padding: 5px 10px; font-size: 14px; max-width: calc(100% - 20px); }
   .words p::first-letter { text-transform: uppercase; }
-  .who span { position: absolute; animation: bob 3.200s ease-in-out infinite; }
-  @keyframes bob { 50% { transform: translateY(-3px); } }
+  .who span { position: absolute; }
   @media (min-width: 960px) { .scene { height: 260px; } }
-  @media (prefers-reduced-motion: reduce) { .who span { animation: none; } }
 </style>

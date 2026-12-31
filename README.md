@@ -31,7 +31,7 @@ In Settings > Pages, set the source to **GitHub Actions**, once. After that, eve
 | `src/rules/bot.ts` | A simple automatic player, used to check pacing |
 | `src/game.svelte.ts` | The running game: real time, saves and time away |
 | `src/ui/` | The screens. `art.ts` has the icons and wording |
-| `public/sprites/` | Pokémon and item sprites from PokéAPI. Without them the game shows plain icons |
+| `public/sprites/` | Sprites from PokéAPI. `moving/` has the animated Black and White set. If one fails to load, or the device asks for reduced motion, the game shows the still sprite, then a plain icon |
 | `test/golden.json` | Recorded games. After a deliberate balance change, run `UPDATE_GOLDEN=1 npm test` |
 | `docs/design-notes.md` | The design notes |
 
