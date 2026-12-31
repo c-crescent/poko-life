@@ -1,25 +1,43 @@
 # poko-life
 
-A single-player, browser-based incremental game about building habitats that invite creatures in. This is the first playable prototype. It is text only.
+A single-player incremental game for phones and computers. Build habitats, see who moves in, and give everyone a job. It runs entirely in the browser, with no server or login.
 
-## Play
+Play it at https://c-crescent.github.io/poko-life/ once GitHub Pages is on.
 
-Open `index.html` in a browser. There is nothing to install or build.
+## Work on it
 
-## Test
+You need Node 22.12 or newer.
 
-`npm test` checks the rules. It needs Node and no packages.
+| Command | What it does |
+|---|---|
+| `npm install` | Installs the tools, once |
+| `npm run dev` | Runs the game locally and reloads as you edit. Open the address it prints |
+| `npm test` | Checks the rules and replays recorded games |
+| `npm run check` | Checks types |
+| `npm run build` | Builds the site into `dist/` |
+
+Add `?dev` to the address for tools that skip time and simulate the pacing.
+
+## Publishing
+
+In Settings > Pages, set the source to **GitHub Actions**, once. After that, every push to `main` is checked and published by `.github/workflows/pages.yml`. If a check fails, the live game stays as it was.
 
 ## Files
 
-| File | What it holds |
+| Path | What it holds |
 |---|---|
-| `data.js` | Species, habitats, costs, speeds and odds. Tune the game here. |
-| `engine.js` | The rules. It takes a state, commands and minutes, and never touches the page or the clock. |
-| `bot.js` | A simple automatic player, used to check pacing. |
-| `ui.js`, `index.html` | The plain interface. |
-| `test.js` | Rule checks. |
-| `docs/design-notes.md` | The design notes, as of 31 December 2026. |
+| `src/rules/data.ts` | Species, habitats, costs, speeds and odds. Tune the game here |
+| `src/rules/engine.ts` | The rules. It takes a state, commands and minutes, and never touches the page or the clock |
+| `src/rules/bot.ts` | A simple automatic player, used to check pacing |
+| `src/game.svelte.ts` | The running game: real time, saves and time away |
+| `src/ui/` | The screens. `art.ts` has the icons and wording |
+| `public/sprites/` | Pokémon and item sprites from PokéAPI. Without them the game shows plain icons |
+| `test/golden.json` | Recorded games. After a deliberate balance change, run `UPDATE_GOLDEN=1 npm test` |
+| `docs/design-notes.md` | The design notes |
+
+## Changing the save format
+
+Saves live under the name `habitat-prototype-1` and carry a version number, `v`. Keep the name. When the format changes, raise `v` and convert older saves in `unpack`, so nobody loses a game.
 
 ## Choices the notes don't cover
 
@@ -28,3 +46,8 @@ Open `index.html` in a browser. There is nothing to install or build.
 - Pokémon can move into houses, not into empty habitats.
 - A gift is 20 of a basic resource or 5 of a crafted one, with a 13% chance of a decoration and 2% of a Star Piece.
 - While nobody can demolish, a zone's last plot can't become a house if the zone has no habitat. Otherwise a shore full of houses leaves the game stuck.
+- Only one tab can play at a time, so two tabs can't overwrite each other's save.
+
+## Credits
+
+A personal fan project. Pokémon and the sprites belong to Nintendo, Game Freak, Creatures and The Pokémon Company. Sprites come from [PokéAPI](https://github.com/PokeAPI/sprites).
