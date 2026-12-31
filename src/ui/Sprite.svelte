@@ -4,9 +4,13 @@
   import { devicePixelRatio } from 'svelte/reactivity/window';
   import { MOVING_SIZE, colourOf, modelUrl, movingUrl, spriteUrl } from './art';
   let { name, size = 64, hidden = false, pixel = false, alt = '' }: { name: SpeciesName | 'Ditto'; size?: number; hidden?: boolean; pixel?: boolean; alt?: string } = $props();
-  /* A picture of the 3D model, or with `pixel` the moving sprite. If that fails, the still sprite, then a plain icon. */
+  /* The moving 3D model, or with `pixel` the moving sprite. If that fails, the still sprite, then a plain icon. */
   let failed = $state(0);
   const model = $derived(!pixel && !failed);
+  /* The large picture is not kept offline, so the small one shows until it has arrived. */
+  const wanted = $derived(size > 100 && model && !prefersReducedMotion.current ? modelUrl(name, '-large') : '');
+  let ready = $state('');
+  $effect(() => { if (!wanted) return; const url = wanted, i = new Image(); i.onload = () => (ready = url); i.src = url; return () => (i.onload = null); });
   const moving = $derived(pixel && !failed && !prefersReducedMotion.current);
   /* Sprites are cropped tight and share one scale, so a Diglett stays smaller than an Onix. Each sprite pixel covers
      a whole number of screen pixels. The largest may spill a little outside the box, or drop to a smaller scale. */
@@ -22,7 +26,7 @@
   {#if failed > 1}
     <span class={['stand-in', { hidden }]} role={alt ? 'img' : undefined} aria-label={alt || undefined} style="--c:{colourOf(name)};font-size:{size * 0.36}px">{hidden ? '?' : name.slice(0, 2)}</span>
   {:else}
-    <img class={{ hidden, model, crisp: crisp && !model }} src={model ? modelUrl(name) : moving ? movingUrl(name) : spriteUrl(name)} {alt} style={model ? '' : `width:${w}px;height:${h}px`} draggable="false" onerror={() => (failed = model || moving ? 1 : 2)} />
+    <img class={{ hidden, model, crisp: crisp && !model }} src={model ? (prefersReducedMotion.current ? modelUrl(name, '-still') : wanted && ready === wanted ? wanted : modelUrl(name)) : moving ? movingUrl(name) : spriteUrl(name)} {alt} style={model ? '' : `width:${w}px;height:${h}px`} draggable="false" onerror={() => (failed = model || moving ? 1 : 2)} />
   {/if}
 </span>
 

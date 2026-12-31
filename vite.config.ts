@@ -10,7 +10,12 @@ export default defineConfig({
     VitePWA({
       // A new version waits until the player taps Update, so it never reloads mid-visit.
       registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,css,html,png,gif,webp,svg,webmanifest}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,gif,webp,svg,webmanifest}'],
+        // The large models load when someone arrives, and are kept from then on.
+        globIgnores: ['**/models-large/**'],
+        runtimeCaching: [{ urlPattern: /\/sprites\/models-large\//, handler: 'CacheFirst', options: { cacheName: 'models-large' } }],
+      },
       manifest: {
         name: 'Poko-Life', short_name: 'Poko-Life', description: 'Build habitats and see who moves in.',
         display: 'standalone', background_color: '#eef3ec', theme_color: '#2f7d4f',
