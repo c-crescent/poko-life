@@ -70,6 +70,12 @@ export const NAV_ICON = {
   stores: '<path d="M2 8 12 3l10 5v3H2zM4 12h16v9H4z"/>',
   more: '<circle cx="5" cy="12" r="2.500"/><circle cx="12" cy="12" r="2.500"/><circle cx="19" cy="12" r="2.500"/>',
 };
+/* Morning, afternoon and night. */
+export const SKY_ICON = [
+  '<path d="M5 17a7 7 0 0 1 14 0z" fill="#f2a33c"/><path d="M2 20h20M12 4v3M4.500 8l2 2M19.500 8l-2 2" stroke="#f2a33c" stroke-width="2" stroke-linecap="round"/>',
+  '<circle cx="12" cy="12" r="5.500" fill="#f2b51d"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5" stroke="#f2b51d" stroke-width="2" stroke-linecap="round"/>',
+  '<path d="M20 14.500A8.500 8.500 0 1 1 10 3.500a7 7 0 0 0 10 11z" fill="#7f88cf"/>',
+];
 export const ZONES = Object.keys(D.ZONES) as Zone[];
 export const listOf = (a: string[], word = 'and') => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ` ${word} ` + a[a.length - 1]);
 export const time = (m: number) => (m >= 90 ? `${+(m / 60).toFixed(1)} h` : `${Math.max(1, Math.ceil(m - 1e-6))} min`);

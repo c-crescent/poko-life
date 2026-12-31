@@ -33,5 +33,5 @@
 </div>
 
 <style>
-  .decor { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; } .decor button { display: flex; gap: 8px; align-items: center; }
+  .decor { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; } .decor button { padding-inline: 8px; display: flex; gap: 6px; align-items: center; }
 </style>

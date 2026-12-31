@@ -10,6 +10,7 @@
   import ManageSheet from './ManageSheet.svelte';
   import ProjectCard from './ProjectCard.svelte';
   import Scene from './Scene.svelte';
+  import TerraSheet from './TerraSheet.svelte';
   import { ZONES } from './art';
   import { flipping, grow, popIn, popOut, screen, shrink } from './motion';
 
@@ -20,7 +21,7 @@
   const paths = $derived(ZONES.filter(z => E.pathReady(s, z) && !s.projects.some(p => p.kind === 'path' && p.zone === z)));
   let was = -1;
   const from = $derived.by(() => { const i = ZONES.indexOf(zone), d = was < 0 ? 0 : Math.sign(i - was); was = i; return d; });
-  let building = $state(false);
+  let building = $state<'build' | 'terra' | null>(null);
   let managing = $state<number | null>(null);
 
   let start: { x: number; y: number } | null = null;
@@ -43,10 +44,10 @@
     <div class="card" in:grow out:shrink><h3>Path to the {zoneName(z)}</h3><Cost cost={c.cost} minutes={c.min} />
       <button class="main" disabled={!E.canPay(s, c.cost)} onclick={() => game.act({ type: 'path', zone: z })}>Build path</button></div>{/each}
   {#each s.projects as p (p.id)}<ProjectCard {p} />{/each}
-  <div class="row"><h3 class="grow">{free} of {s.zones[zone].plots} plots free</h3><button class="main" onclick={() => (building = true)}>Build or terraform</button></div>
+  <div class="row"><h3 class="grow">{free} of {s.zones[zone].plots} plots free</h3><button class="main" onclick={() => (building = 'build')}>Build</button><button class="main" onclick={() => (building = 'terra')}>Terraform</button></div>
   {#key zone}<div class="cards" in:screen={{ from }}>{#each homes as h (h.id)}<div animate:flip={flipping} in:popIn out:popOut><HomeCard {h} manage={() => (managing = h.id)} /></div>{/each}</div>{/key}
 </div>
-{#if building}<BuildSheet {zone} onclose={() => (building = false)} />{/if}
+{#if building === 'build'}<BuildSheet {zone} onclose={() => (building = null)} />{:else if building === 'terra'}<TerraSheet {zone} onclose={() => (building = null)} />{/if}
 {#if managing !== null}<ManageSheet id={managing} onclose={() => (managing = null)} />{/if}
 
 <style>

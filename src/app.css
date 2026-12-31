@@ -21,7 +21,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 ui-ro
 h2 { font-size: 20px; margin: 0; } h3 { font-size: 16px; margin: 0; } p { margin: 0; }
 button, input, textarea { font: inherit; color: inherit; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); padding: 6px 12px; max-width: 100%; touch-action: manipulation; }
 textarea { width: 100%; }
-button { cursor: pointer; background: var(--soft); font-weight: 600; transition: background-color var(--fast), border-color var(--fast), color var(--fast), opacity var(--fast), filter var(--fast), scale var(--fast) var(--enter); }
+button { cursor: pointer; user-select: none; background: var(--soft); font-weight: 600; transition: background-color var(--fast), border-color var(--fast), color var(--fast), opacity var(--fast), filter var(--fast), scale var(--fast) var(--enter); }
 button:active:not(:disabled) { scale: .96; filter: brightness(.94); }
 @media (hover: hover) { button:hover:not(:disabled, :active) { filter: brightness(.97); } }
 button:disabled { opacity: .5; cursor: default; }

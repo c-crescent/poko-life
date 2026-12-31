@@ -43,6 +43,13 @@ class Game {
     this.save();
     return !problem;
   }
+  /* Starts a project. It needs a worker, so an idle Ditto goes to it at once. */
+  begin(c: Command) {
+    if (!this.act(c)) return false;
+    const p = this.s.projects[this.s.projects.length - 1], task: Task = { job: 'project', id: p.id };
+    if (!this.s.ditto.task && !E.taskProblem(this.s, 'Ditto', task)) this.assign('Ditto', task);
+    return true;
+  }
   assign(who: Worker, task: Task | null) { return this.act({ type: 'assign', who, task }); }
   greet(id: number) {
     const h = this.s.homes.find(h => h.id === id);
