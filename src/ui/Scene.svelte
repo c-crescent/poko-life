@@ -16,6 +16,7 @@
   import { game, zoneName } from '../game.svelte';
   import Sprite from './Sprite.svelte';
   import { RES_NAME, listOf } from './art';
+  import { looks } from './looks.svelte';
   import { popIn, popOut } from './motion';
   let { zone }: { zone: Zone } = $props();
 
@@ -45,7 +46,7 @@
     {#if land.wet > 0}<path d="M0 176Q50 168 100 176T200 176T300 176T400 176V200H0z" fill="#4a97cf" /><path d="M20 188h40M150 190h50M290 187h60" stroke="#fff" stroke-width="2" opacity=".6" />{/if}
   </svg>
   <div class="who" aria-hidden="true">
-    {#each here as n (n)}{const p = $derived(spot(at.get(n) ?? 0))}<span in:popIn out:popOut style="left:calc({p.x.toFixed(3)} * (100% - 64px));bottom:{p.y}px;z-index:{40 - p.y}"><Sprite name={n} size={64} pixel /></span>{/each}
+    {#each here as n (n)}{const p = $derived(spot(at.get(n) ?? 0))}<span in:popIn out:popOut style="left:calc({p.x.toFixed(3)} * (100% - 64px));bottom:{p.y}px;z-index:{40 - p.y}"><Sprite name={n} size={64} look={looks.scene} /></span>{/each}
   </div>
   <div class="words"><h2>{zoneName(zone)}</h2><p>{listOf(words) || 'Neutral'} land{favours.length ? `. Good for ${listOf(favours)}` : ''}</p></div>
 </div>

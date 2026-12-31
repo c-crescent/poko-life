@@ -3,9 +3,11 @@
   import type { SpeciesName } from '../rules/data';
   import { devicePixelRatio } from 'svelte/reactivity/window';
   import { MOVING_SIZE, colourOf, modelUrl, movingUrl, spriteUrl } from './art';
-  let { name, size = 64, hidden = false, pixel = false, alt = '' }: { name: SpeciesName | 'Ditto'; size?: number; hidden?: boolean; pixel?: boolean; alt?: string } = $props();
-  /* The moving 3D model, or with `pixel` the moving sprite. If that fails, the still sprite, then a plain icon. */
-  let failed = $state(0);
+  import { looks, type Look } from './looks.svelte';
+  let { name, size = 64, hidden = false, look, alt = '' }: { name: SpeciesName | 'Ditto'; size?: number; hidden?: boolean; look?: Look; alt?: string } = $props();
+  const pixel = $derived((look ?? looks.rest) === 'pixel');
+  /* The moving 3D model or the moving sprite, as chosen in the settings. If that fails, the still sprite, then a plain icon. */
+  let failed = $derived.by(() => { void pixel; return 0; });
   const model = $derived(!pixel && !failed);
   /* The large picture is not kept offline, so the small one shows until it has arrived. */
   const wanted = $derived(size > 100 && model && !prefersReducedMotion.current ? modelUrl(name, '-large') : '');
