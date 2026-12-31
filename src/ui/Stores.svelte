@@ -11,7 +11,7 @@
   const fed = $derived(Object.values(s.mons).filter(m => E.fed(s, m)).length);
   const foods: ['berries' | Meal, number][] = [['berries', 20], ['mealW', 5], ['mealS', 5]];
   function makeDecor(name: DecorName) {
-    if (game.act({ type: 'makeDecor', name })) game.say(E.known(s, 'craft') ? `${name} started. Send a crafter from the zone screen.` : `${name} is waiting for someone who can craft.`);
+    if (game.act({ type: 'makeDecor', name })) game.say(E.known(s, 'craft') ? `${name} started. Send a crafter from Projects.` : `${name} is waiting for someone who can craft.`);
   }
 </script>
 

@@ -15,6 +15,7 @@ class Game {
   s = $state<State>(E.create(seed()));
   zone = $state<Zone>('meadow');
   panel = $state<Panel>('zone');
+  view = $state<'plots' | 'projects'>('plots');
   arrival = $state<Arrival | null>(null);
   report = $state<Report | null>(null);
   note = $state('');
@@ -47,7 +48,8 @@ class Game {
   begin(c: Command) {
     if (!this.act(c)) return false;
     const p = this.s.projects[this.s.projects.length - 1], task: Task = { job: 'project', id: p.id };
-    if (!this.s.ditto.task && !E.taskProblem(this.s, 'Ditto', task)) this.assign('Ditto', task);
+    const ditto = !this.s.ditto.task && !E.taskProblem(this.s, 'Ditto', task) && this.assign('Ditto', task);
+    if (this.view !== 'projects') this.say(ditto ? `${projectName(p)} started. Ditto is on it.` : `${projectName(p)} needs a worker. Send one from Projects.`);
     return true;
   }
   assign(who: Worker, task: Task | null) { return this.act({ type: 'assign', who, task }); }
@@ -132,7 +134,7 @@ class Game {
     this.reset(); this.say('Save loaded.'); return true;
   }
   fresh() { this.s = E.create(seed()); this.reset(); this.say('New game started.'); }
-  private reset() { this.epoch++; this.zone = 'meadow'; this.arrival = null; this.report = null; this.last = Date.now(); this.save(); }
+  private reset() { this.view = 'plots'; this.epoch++; this.zone = 'meadow'; this.arrival = null; this.report = null; this.last = Date.now(); this.save(); }
 }
 export const game = new Game();
 

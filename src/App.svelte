@@ -38,7 +38,7 @@
 {#if game.elsewhere}
   <main class="stack alone"><h2>Poko-Life is open in another tab</h2><p>Only one tab can play at a time, so your save stays safe.</p><button class="main" onclick={() => game.claim(true)}>Play here instead</button></main>
 {:else}
-  <TopBar wide={wide.current} />
+  <TopBar />
   <main>
     {#if wide.current || panel === 'zone'}<div class="zone">{#key game.epoch}<ZoneView />{/key}</div>{/if}
     <div class="side" hidden={!wide.current && panel === 'zone'}>
@@ -68,7 +68,8 @@
 {/snippet}
 
 <style>
-  main { padding: 16px 12px calc(88px + env(safe-area-inset-bottom)); display: grid; gap: 12px; align-items: start; max-width: 1280px; margin: 0 auto; }
+  /* What covers the top of the scrolling part, and where things pinned under that go. The second is off by the scroller's padding on wide screens. */
+  main { --cover: var(--bar); --pin: var(--bar); padding: 16px 12px calc(88px + env(safe-area-inset-bottom)); display: grid; gap: 12px; align-items: start; max-width: 1280px; margin: 0 auto; }
   .alone { min-height: 100dvh; align-content: center; justify-items: center; text-align: center; }
   .side { display: grid; gap: 12px; } .side[hidden] { display: none; }
   nav { position: fixed; inset: auto 0 0; background: var(--card); border-top: 1px solid var(--line); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); z-index: 5; }
@@ -80,7 +81,7 @@
   /* On wide screens the page itself never scrolls. The zone and the list beside it scroll on their own. */
   @media (min-width: 960px) {
     :global(html) { scrollbar-gutter: auto; } :global(#app) { height: 100dvh; display: flex; flex-direction: column; }
-    main:not(.alone) { flex: 1; min-height: 0; width: 100%; grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr); gap: 0 8px; padding: 0 4px; }
+    main:not(.alone) { --cover: 0px; --pin: -16px; flex: 1; min-height: 0; width: 100%; grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr); gap: 0 8px; padding: 0 4px; }
     .zone, .list { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 16px 8px 24px; }
     .side { height: 100%; grid-template-rows: auto minmax(0, 1fr); gap: 0; } .list { padding-top: 8px; }
     .float { bottom: 24px; }
