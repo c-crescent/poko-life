@@ -8,6 +8,15 @@ export const DEX: Record<SpeciesName | 'Ditto', number> = {
   Sandshrew: 27, Onix: 95, Vulpix: 37, Diglett: 50, Zubat: 41, Graveler: 75, Clefairy: 35, Charmeleon: 5, Cubone: 104, Machop: 66,
   Machoke: 67, Magnemite: 81,
 };
+/* Width and height of each moving sprite. */
+export const MOVING_SIZE: Record<SpeciesName | 'Ditto', [number, number]> = {
+  Ditto: [47, 32], Pidgey: [42, 48], Charmander: [41, 42], Mankey: [65, 61], Meowth: [48, 65], Bulbasaur: [37, 38], Poliwag: [53, 34], Ivysaur: [58, 51],
+  Gloom: [50, 45], Rattata: [43, 43], Jigglypuff: [47, 46], Pikachu: [50, 46], Abra: [62, 53], Caterpie: [36, 37], Paras: [45, 37], Oddish: [37, 50],
+  Butterfree: [61, 58], Magikarp: [47, 64], Psyduck: [39, 46], Ekans: [59, 45], Poliwhirl: [74, 55], "Farfetch'd": [45, 49], Squirtle: [39, 43], Staryu: [57, 49],
+  Gastly: [67, 75], Dratini: [44, 51], Gyarados: [102, 84], Poliwrath: [81, 57], Geodude: [61, 45], Sandshrew: [35, 39], Onix: [74, 74], Vulpix: [60, 50],
+  Diglett: [38, 31], Zubat: [53, 46], Graveler: [71, 44], Clefairy: [47, 42], Charmeleon: [69, 56], Cubone: [49, 43], Machop: [50, 50], Machoke: [61, 71],
+  Magnemite: [37, 33],
+};
 const TYPE_COLOUR: Record<PokeType, string> = {
   Grass: '#5aa65a', Electric: '#d9a514', Fire: '#d9622b', Normal: '#8d8a78', Fairy: '#d77fa6', Water: '#3f82c4', Dragon: '#5b5fc7', Ice: '#5fb3b8',
   Psychic: '#d1588a', Bug: '#8a9a2b', Poison: '#8f58a8', Flying: '#7a8fd0', Fighting: '#b34a3c', Steel: '#7b8c99', Ground: '#b08a45', Rock: '#94834a', Ghost: '#625a94', Dark: '#5c5048',
@@ -15,6 +24,7 @@ const TYPE_COLOUR: Record<PokeType, string> = {
 export const colourOf = (n: SpeciesName | 'Ditto') => (n === 'Ditto' ? '#a779c4' : TYPE_COLOUR[D.SPECIES[n].types[0]]);
 const base = import.meta.env.BASE_URL;
 export const spriteUrl = (n: SpeciesName | 'Ditto') => `${base}sprites/${DEX[n]}.png`;
+export const movingUrl = (n: SpeciesName | 'Ditto') => `${base}sprites/moving/${DEX[n]}.gif`;
 
 export const RES_NAME: Record<Res, string> = {
   wood: 'Wood', stone: 'Stone', fibre: 'Fibre', berries: 'Berries', logs: 'Logs', bricks: 'Bricks', rope: 'Rope', mealW: 'Work meals', mealS: 'Scout meals', star: 'Star Pieces',
