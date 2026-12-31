@@ -70,6 +70,17 @@ export const NAV_ICON = {
   stores: '<path d="M2 8 12 3l10 5v3H2zM4 12h16v9H4z"/>',
   more: '<circle cx="5" cy="12" r="2.500"/><circle cx="12" cy="12" r="2.500"/><circle cx="19" cy="12" r="2.500"/>',
 };
+/* A paw print for visitors, a wrapped box for gifts. */
+export const BADGE_ICON = {
+  visitor: '<ellipse cx="4.500" cy="11.500" rx="2.500" ry="3.200"/><ellipse cx="9" cy="6" rx="2.600" ry="3.500"/><ellipse cx="15" cy="6" rx="2.600" ry="3.500"/><ellipse cx="19.500" cy="11.500" rx="2.500" ry="3.200"/><path d="M12 11.500c3.500 0 6.500 4 6.500 7 0 2-1.500 3-3.200 3-1.300 0-2-.700-3.300-.700s-2 .700-3.300 .700c-1.700 0-3.200-1-3.200-3 0-3 3-7 6.500-7z"/>',
+  gift: '<path d="M3 7.500h8v4H3zM13 7.500h8v4h-8zM4 13h7v8H4zM13 13h7v8h-7z"/><path d="M12 7C9 7 6 6 6 4s4-3 6 2c2-5 6-4 6-2s-3 3-6 3z"/>',
+};
+/* Morning, afternoon and night. */
+export const SKY_ICON = [
+  '<path d="M5 17a7 7 0 0 1 14 0z" fill="#f2a33c"/><path d="M2 20h20M12 4v3M4.500 8l2 2M19.500 8l-2 2" stroke="#f2a33c" stroke-width="2" stroke-linecap="round"/>',
+  '<circle cx="12" cy="12" r="5.500" fill="#f2b51d"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5" stroke="#f2b51d" stroke-width="2" stroke-linecap="round"/>',
+  '<path d="M20 14.500A8.500 8.500 0 1 1 10 3.500a7 7 0 0 0 10 11z" fill="#7f88cf"/>',
+];
 export const ZONES = Object.keys(D.ZONES) as Zone[];
 export const listOf = (a: string[], word = 'and') => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ` ${word} ` + a[a.length - 1]);
 export const time = (m: number) => (m >= 90 ? `${+(m / 60).toFixed(1)} h` : `${Math.max(1, Math.ceil(m - 1e-6))} min`);

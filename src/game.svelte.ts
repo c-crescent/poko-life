@@ -43,6 +43,13 @@ class Game {
     this.save();
     return !problem;
   }
+  /* Starts a project. It needs a worker, so an idle Ditto goes to it at once. */
+  begin(c: Command) {
+    if (!this.act(c)) return false;
+    const p = this.s.projects[this.s.projects.length - 1], task: Task = { job: 'project', id: p.id };
+    if (!this.s.ditto.task && !E.taskProblem(this.s, 'Ditto', task)) this.assign('Ditto', task);
+    return true;
+  }
   assign(who: Worker, task: Task | null) { return this.act({ type: 'assign', who, task }); }
   greet(id: number) {
     const h = this.s.homes.find(h => h.id === id);
@@ -53,7 +60,9 @@ class Game {
     this.arrival = { name, hab: h.hab, plans: this.s.plans.slice(plans), group: this.s.groups[groups] ?? null };
   }
   greetNext() { const h = this.waiting.find(h => h.zone === this.zone) ?? this.waiting[0]; if (h) this.greet(h.id); }
-  collectGifts() { for (const who of this.gifts) if (!this.act({ type: 'gift', who })) return; }
+  giftsIn(z: Zone) { return this.gifts.filter(n => E.home(this.s, this.s.mons[n].home)?.zone === z); }
+  /* All at once. One that doesn't fit in storage stays, and the rest are still taken. */
+  collectGifts(z: Zone) { for (const who of this.giftsIn(z)) this.act({ type: 'gift', who }); }
   show(z: Zone) { if (this.s.zones[z]) this.zone = z; }
   step(by: number) { const open = ZONES.filter(z => this.s.zones[z]), z = open[open.indexOf(this.zone) + by]; if (z) this.zone = z; }
 

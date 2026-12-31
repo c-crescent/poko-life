@@ -12,6 +12,8 @@
   let hidden = $state(true);
   // The same sheet stays open from one visitor to the next, so each one starts as a shadow again.
   $effect(() => { void a.name; hidden = true; const id = setTimeout(() => (hidden = false), 350); return () => clearTimeout(id); });
+  // The button keeps its place from one visitor to the next, so a double tap waits for the new one to show first.
+  function next() { if (hidden) return; if (game.waiting.length) game.greetNext(); else onclose(); }
   const suits = $derived(E.suits(game.s, a.name, D.HABITATS[a.hab as keyof typeof D.HABITATS].zone));
 </script>
 
@@ -23,7 +25,7 @@
   {#if a.group}<p><strong>{a.group} group complete.</strong> You got a {a.group} Keepsake.</p>{/if}
   <div><p class="dim">First job</p><JobSelect who={a.name} /></div>
   </div>{/key}
-  <button class="main" disabled={!game.waiting.length} onclick={() => game.greetNext()}>{game.waiting.length ? `Greet the next visitor (${game.waiting.length})` : 'No one else is waiting'}</button>
+  <button class="main" onclick={next}>{game.waiting.length ? `Greet the next visitor (${game.waiting.length})` : 'Done'}</button>
 </Sheet>
 
 <style>
