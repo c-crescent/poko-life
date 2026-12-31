@@ -32,7 +32,10 @@ button.plain { background: none; border-color: transparent; color: var(--accent)
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .grow { flex: 1; }
 .stack { display: grid; gap: 12px; align-content: start; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; align-content: start; }
-.badge { background: var(--hot); color: light-dark(#fff, #2b1405); border-radius: 99px; font-size: 13px; font-weight: 700; padding: 0 7px; line-height: 20px; }
+.badge.calm { background: var(--dim); color: var(--bg); }
+.badge { transition: background-color var(--mid); }
+.badge:not(.calm) { background: var(--hot); color: light-dark(#fff, #2b1405); }
+.badge { border-radius: 99px; font-size: 13px; font-weight: 700; padding: 0 7px; line-height: 20px; }
 progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 9px; overflow: hidden; background: var(--soft); display: block; }
 progress::-webkit-progress-bar { background: var(--soft); } progress::-webkit-progress-value { background: var(--accent); transition: inline-size var(--slow) linear; } progress::-moz-progress-bar { background: var(--accent); transition: inline-size var(--slow) linear; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
