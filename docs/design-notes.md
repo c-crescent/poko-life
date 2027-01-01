@@ -1,5 +1,20 @@
 # Habitat game: design notes
 
+## Changed on 1 January 2027: the habitat puzzle board
+
+The idle game wasn't fun, so the game is now a puzzle board. Where the notes below disagree with this section, this section wins.
+
+- **No waiting.** Nothing runs on a timer, and nothing happens while the game is closed. Removed: gathering, resources, storage, building times, arrival odds, worker assignment, feeding, gifts, zones, Hurry and speed-ups.
+- **A board is 6 by 6.** The player holds 3 pieces (grass, flowers, water, tree, rock) and places one at a time. It ends when the board is full.
+- **A habitat is a layout of touching pieces,** in any shape. Inviting a resident uses those pieces up.
+- **Rarity is habitat size.** Rare residents need one more piece and very rare ones two more. A lower stage on the board takes one off.
+- **Hearts come from neighbours:** 1, plus 1 for each liked piece in the eight squares around the resident, up to 5. Total hearts are the score.
+- **Skills are one-use moves** that change the board. Ditto copies any resident's move.
+- **The day moves on every 5 pieces.** Some residents come only at night.
+- **The notebook lasts between boards.** Meeting more residents opens the other eight habitats.
+- **Kept:** the 40 residents, who comes to which habitat, what each type likes, no combat and no time pressure.
+- **Old saves are ignored,** as agreed.
+
 Last updated: 31 December 2026
 
 You are building this by hand. Claude only takes notes.

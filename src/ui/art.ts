@@ -1,5 +1,6 @@
 /* Pictures and wording. Every sprite has a plain fallback, so the game still works if the sprites are removed. */
-import { D, type HabitatName, type PokeType, type Res, type SpeciesName, type Zone } from '../rules/data';
+import { D, type HabitatName, type PokeType, type SpeciesName } from '../rules/data';
+import type { Piece } from '../rules/engine';
 
 export const DEX: Record<SpeciesName | 'Ditto', number> = {
   Ditto: 132, Pidgey: 16, Charmander: 4, Mankey: 56, Meowth: 52, Bulbasaur: 1, Poliwag: 60, Ivysaur: 2, Gloom: 44, Rattata: 19,
@@ -27,28 +28,7 @@ export const spriteUrl = (n: SpeciesName | 'Ditto') => `${base}sprites/${DEX[n]}
 export const modelUrl = (n: SpeciesName | 'Ditto', kind: '' | '-large' | '-still' = '') => `${base}sprites/models${kind}/${DEX[n]}.webp`;
 export const movingUrl = (n: SpeciesName | 'Ditto') => `${base}sprites/moving/${DEX[n]}.gif`;
 
-export const RES_NAME: Record<Res, string> = {
-  wood: 'Wood', stone: 'Stone', fibre: 'Fibre', berries: 'Berries', logs: 'Logs', bricks: 'Bricks', rope: 'Rope', mealW: 'Work meals', mealS: 'Scout meals', star: 'Star Pieces',
-};
-/* PokéAPI item sprites where one fits. The rest are drawn below. */
-export const RES_SPRITE: Partial<Record<Res, string>> = {
-  stone: 'hard-stone', berries: 'oran-berry', rope: 'escape-rope', mealW: 'packaged-curry', mealS: 'sandwich', star: 'star-piece',
-};
-export const itemUrl = (file: string) => `${base}sprites/items/${file}.png`;
-
 /* Simple shapes on a 24 by 24 grid. */
-export const RES_ICON: Record<Res, string> = {
-  wood: '<path d="M4 20 15 5l4 3L8 22z" fill="#a8703d"/><path d="m11 10-6-2 1-2 7 2zM14 12l6 1-1 3-7-2z" fill="#7d4f28"/>',
-  stone: '<path d="m3 17 4-9 7-3 6 6 1 7-6 2H6z" fill="#8b939b"/><path d="m7 8 7-3 6 6-7 1z" fill="#b5bcc3"/>',
-  fibre: '<path d="M12 22C5 16 5 9 4 5c4 2 8 7 8 17zM12 22c7-6 7-13 8-17-4 2-8 7-8 17zM12 22c-3-8-2-15 0-20 2 5 3 12 0 20z" fill="#5fa352"/>',
-  berries: '<circle cx="8" cy="15" r="5" fill="#3f6fc4"/><circle cx="16" cy="15" r="5" fill="#5585da"/><path d="M12 11c0-4 2-7 6-7-1 4-3 6-6 7z" fill="#5fa352"/>',
-  logs: '<rect x="2" y="13" width="20" height="7" rx="3.500" fill="#8f5c30"/><rect x="5" y="5" width="16" height="7" rx="3.500" fill="#a8703d"/><circle cx="18.500" cy="16.500" r="2.300" fill="#e3bd8c"/><circle cx="17.500" cy="8.500" r="2.300" fill="#e3bd8c"/>',
-  bricks: '<path d="M2 14h9v6H2zM13 14h9v6h-9zM7 6h10v6H7z" fill="#b9573d"/>',
-  rope: '<circle cx="12" cy="12" r="7.500" fill="none" stroke="#c19a5b" stroke-width="4"/>',
-  mealW: '<path d="M3 11h18a9 9 0 0 1-18 0z" fill="#c2553a"/><path d="M6 10a6 5 0 0 1 12 0z" fill="#f2d28b"/>',
-  mealS: '<path d="M3 11h18a9 9 0 0 1-18 0z" fill="#4a7fb5"/><path d="M6 10a6 5 0 0 1 12 0z" fill="#d9e6a0"/>',
-  star: '<path d="m12 2 3 7 7 .6-5.400 4.800L18.300 22 12 17.800 5.700 22l1.700-7.600L2 9.600 9 9z" fill="#d6483f"/>',
-};
 export const HAB_ICON: Record<HabitatName, [string, string]> = {
   'Tall Grass': ['#cfe8b8', '<path d="M5 21C4 14 3 10 2 6c4 3 6 8 6 15zM12 21c-2-8-2-13 0-18 2 5 2 10 0 18zM16 21c0-7 2-12 6-15-1 4-2 8-3 15z" fill="#4c9447"/>'],
   'Sunny Garden': ['#fdeeb5', '<path d="M12 21v-8" stroke="#4c9447" stroke-width="2"/><path d="M12 19c-4 0-6-2-7-5 4 0 6 1 7 5zM12 19c4 0 6-2 7-5-4 0-6 1-7 5z" fill="#4c9447"/><circle cx="12" cy="8" r="5" fill="#eda425"/><circle cx="12" cy="8" r="2" fill="#8a5316"/>'],
@@ -63,25 +43,20 @@ export const HAB_ICON: Record<HabitatName, [string, string]> = {
   Campfire: ['#fbdfc4', '<path d="M12 2c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9z" fill="#e2682c"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-2 3-5z" fill="#ffd56b"/><path d="m4 22 16-3M4 19l16 3" stroke="#7d4f28" stroke-width="2"/>'],
   'Training Ground': ['#f0d9d3', '<path d="M4 10h16" stroke="#6b5145" stroke-width="2"/><path d="M2 5h4v10H2zM18 5h4v10h-4z" fill="#a4483b"/><path d="M3 20h18" stroke="#c79a7c" stroke-width="3"/>'],
 };
-export const HOUSE_ICON: [string, string] = ['#efe3d6', '<path d="M5 21v-9l7-6 7 6v9z" fill="#fffaf0"/><path d="M2 12 12 3l10 9-1.500 1.700L12 6 3.500 13.700z" fill="#c2553a"/><path d="M10 21v-5a2 2 0 0 1 4 0v5z" fill="#5b4636"/>'];
-export const NAV_ICON = {
-  zone: '<path d="M3 20c4-8 7-8 9-4 2-7 5-8 9 4z"/>',
-  workers: '<circle cx="8" cy="8" r="4"/><path d="M1 20a7 7 0 0 1 14 0zM16 12a4 4 0 1 0-1-7.900M17 20h6a7 7 0 0 0-6-6.500"/>',
-  plans: '<path d="M5 3h11l4 4v14H5zM9 11h7v1.500H9zM9 15h7v1.500H9z" fill-rule="evenodd"/>',
-  stores: '<path d="M2 8 12 3l10 5v3H2zM4 12h16v9H4z"/>',
-  more: '<circle cx="5" cy="12" r="2.500"/><circle cx="12" cy="12" r="2.500"/><circle cx="19" cy="12" r="2.500"/>',
-};
-/* A paw print for visitors, a wrapped box for gifts. */
-export const BADGE_ICON = {
-  visitor: '<ellipse cx="4.500" cy="11.500" rx="2.500" ry="3.200"/><ellipse cx="9" cy="6" rx="2.600" ry="3.500"/><ellipse cx="15" cy="6" rx="2.600" ry="3.500"/><ellipse cx="19.500" cy="11.500" rx="2.500" ry="3.200"/><path d="M12 11.500c3.500 0 6.500 4 6.500 7 0 2-1.500 3-3.200 3-1.300 0-2-.700-3.300-.700s-2 .700-3.300 .700c-1.700 0-3.200-1-3.200-3 0-3 3-7 6.500-7z"/>',
-  gift: '<path d="M3 7.500h8v4H3zM13 7.500h8v4h-8zM4 13h7v8H4zM13 13h7v8h-7z"/><path d="M12 7C9 7 6 6 6 4s4-3 6 2c2-5 6-4 6-2s-3 3-6 3z"/>',
-};
 /* Morning, afternoon and night. */
 export const SKY_ICON = [
   '<path d="M5 17a7 7 0 0 1 14 0z" fill="#f2a33c"/><path d="M2 20h20M12 4v3M4.500 8l2 2M19.500 8l-2 2" stroke="#f2a33c" stroke-width="2" stroke-linecap="round"/>',
   '<circle cx="12" cy="12" r="5.500" fill="#f2b51d"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5" stroke="#f2b51d" stroke-width="2" stroke-linecap="round"/>',
   '<path d="M20 14.500A8.500 8.500 0 1 1 10 3.500a7 7 0 0 0 10 11z" fill="#7f88cf"/>',
 ];
-export const ZONES = Object.keys(D.ZONES) as Zone[];
 export const listOf = (a: string[], word = 'and') => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ` ${word} ` + a[a.length - 1]);
-export const time = (m: number) => (m >= 90 ? `${+(m / 60).toFixed(1)} h` : `${Math.max(1, Math.ceil(m - 1e-6))} min`);
+
+export const PIECE_NAME: Record<Piece, string> = { grass: 'Grass', flower: 'Flowers', water: 'Water', tree: 'Tree', rock: 'Rock' };
+/* Each board piece fills its square: a ground colour, then a picture on a 48 by 48 grid. */
+export const PIECE_ART: Record<Piece, [string, string]> = {
+  grass: ['#9bcf6b', '<path d="M6 42c1-9 0-14-3-19 6 3 8 9 8 19zM12 42c0-13 2-20 6-26 1 10 0 18-2 26zM20 42c-1-10-4-15-7-19 7 2 11 9 11 19zM27 42c0-12 3-19 8-24-1 10-2 17-4 24zM34 42c1-8 4-13 10-16-3 5-4 10-4 16z" fill="#4f9440"/><path d="M8 42c0-6-1-9-2-12 3 3 5 7 5 12zM22 42c1-7 2-11 5-15 1 6 0 11-1 15z" fill="#71b354"/>'],
+  flower: ['#c3dd8a', '<path d="M14 40V24M33 42V26M24 34V16" stroke="#5c9a45" stroke-width="2.500"/><g fill="#e8658f"><circle cx="14" cy="17" r="4"/><circle cx="8.500" cy="21" r="4"/><circle cx="19.500" cy="21" r="4"/><circle cx="11" cy="27" r="4"/><circle cx="17" cy="27" r="4"/></g><g fill="#f4b23a"><circle cx="34" cy="20" r="4"/><circle cx="28.500" cy="24" r="4"/><circle cx="39.500" cy="24" r="4"/><circle cx="31" cy="30" r="4"/><circle cx="37" cy="30" r="4"/></g><g fill="#fff"><circle cx="24" cy="6.500" r="3.200"/><circle cx="19.700" cy="10" r="3.200"/><circle cx="28.300" cy="10" r="3.200"/><circle cx="21.500" cy="14.500" r="3.200"/><circle cx="26.500" cy="14.500" r="3.200"/></g><circle cx="14" cy="22.500" r="3" fill="#ffe08a"/><circle cx="34" cy="25.500" r="3" fill="#8a5316"/><circle cx="24" cy="10.700" r="2.400" fill="#f4b23a"/>'],
+  water: ['#5ba9dc', '<path d="M5 14q5-5 10 0t10 0M23 25q5-5 10 0t10 0M7 37q5-5 10 0t10 0" fill="none" stroke="#d8f0fb" stroke-width="2.500" stroke-linecap="round"/><ellipse cx="36" cy="11" rx="6" ry="3.500" fill="#57ab6a"/><path d="m36 11 7-3v4z" fill="#5ba9dc"/>'],
+  tree: ['#86b878', '<ellipse cx="24" cy="42" rx="15" ry="3.500" fill="#5f9160"/><path d="M21 42V30h6v12z" fill="#875a35"/><path d="M24 3 11 20h6L7 34h34L31 20h6z" fill="#2f7653"/><path d="M24 3 11 20h6L7 34h14z" fill="#3e8f66"/>'],
+  rock: ['#d3c096', '<ellipse cx="25" cy="40" rx="19" ry="4" fill="#ab9a73"/><path d="M5 38 12 20l12-9 13 8 7 19z" fill="#8c8791"/><path d="m12 20 12-9 3 12-9 6z" fill="#bab5bf"/><path d="m27 23 10-4 7 19H30z" fill="#716c78"/>'],
+};

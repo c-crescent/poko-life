@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { sheetIn, sheetOut } from './motion';
-  let { title, onclose, children }: { title: string; onclose: () => void; children: Snippet } = $props();
+  let { title, onclose, children, action = 'Close' }: { title: string; onclose: () => void; children: Snippet; action?: string } = $props();
   let gone = false;
   // The owner removes the sheet, and only then does it slide away. Closing it as it goes puts the focus back where it was.
   const open = (d: HTMLDialogElement) => { d.showModal(); return () => { gone = true; d.close(); }; };
@@ -10,7 +10,7 @@
 
 <dialog {@attach open} in:sheetIn|global out:sheetOut|global onclose={leave} oncancel={e => { if (e.target === e.currentTarget) { e.preventDefault(); leave(); } }} aria-label={title} onclick={e => { if (e.target === e.currentTarget) leave(); }}>
   <div class="body">
-    <div class="row head"><h2 class="grow">{title}</h2><button onclick={leave}>Close</button></div>
+    <div class="row head"><h2 class="grow">{title}</h2><button class={{ main: action !== 'Close' }} onclick={leave}>{action}</button></div>
     {@render children()}
   </div>
 </dialog>

@@ -17,7 +17,7 @@ export default defineConfig({
         runtimeCaching: [{ urlPattern: /\/sprites\/models-large\//, handler: 'CacheFirst', options: { cacheName: 'models-large' } }],
       },
       manifest: {
-        name: 'Poko-Life', short_name: 'Poko-Life', description: 'Build habitats and see who moves in.',
+        name: 'Poko-Life', short_name: 'Poko-Life', description: 'Lay out habitats, invite residents and use their moves.',
         display: 'standalone', background_color: '#eef3ec', theme_color: '#2f7d4f',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
