@@ -17,11 +17,11 @@
 </script>
 
 <Sheet title={e.replay ? 'Which result counts?' : `Board ${at.slot + 1} finished`} action={e.replay ? 'Keep old' : 'To the map'} quiet onclose={() => (e.replay ? game.keep(false) : game.leave())}>
-  {#if e.replay}<div class="pair"><p><span class="dim">Old result</span><strong>{was} hearts</strong></p><p><span class="dim">New result</span><strong>{now} hearts</strong></p></div><p>That is the whole {name}, with each result in place of the other.</p>
-  {:else}<p>{e.here.length ? `${e.here.length} moved in.` : 'Nobody moved in this time.'} The {name} has {now} of {P.most(at.zone)} hearts{now > was ? `, ${now - was} more than before` : ''}.</p>{/if}
+  {#if e.replay}<div class="pair"><p><span class="dim">Old result</span><strong>{was} hearts</strong></p><p><span class="dim">New result</span><strong>{now} hearts</strong></p></div><p>These count all of {name}, with each result in place of the other.</p>
+  {:else}<p>{e.here.length ? `${e.here.length} moved in.` : 'Nobody moved in this time.'} That makes {now} of {P.most(at.zone)} hearts in {name}{now > was ? `, ${now - was} more than before` : ''}.</p>{/if}
   <ul>{#each e.here as n (n)}<li><Sprite name={n} size={56} /><strong>{n}</strong><Hearts n={P.hearts(p, n, as)} />{#if e.met.includes(n)}<span class="new">New</span>{:else if change(n) < 1}<span class="dim">{slot.fresh && slot.result!.includes(n) ? 'Same' : 'Already full'}</span>{/if}</li>{/each}</ul>
   {#if lost.length}<p>The new result loses a heart from {listOf(lost)}.</p>{/if}
-  {#if now === P.most(at.zone)}<p><strong>Every heart in the {name} is yours.</strong></p>{/if}
+  {#if now === P.most(at.zone)}<p><strong>Every heart in {name} is yours.</strong></p>{/if}
   {#if e.replay}<button class={{ main: better }} onclick={() => game.keep(true)}>Keep new result</button>
   {:else if next >= 0}<button class="main" onclick={() => game.open(at.zone, next)}>Play board {next + 1}</button>{/if}
 </Sheet>

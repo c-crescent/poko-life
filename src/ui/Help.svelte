@@ -13,6 +13,7 @@
     <li><strong>Form a habitat.</strong> The right pieces touching each other make one, in any shape. Three grass brings a common resident: <Layout needs={{ grass: 3 }} size="20px" /></li>
     <li><strong>Invite someone, or keep building.</strong> Rarer residents need five or six pieces. An invitation uses its pieces up. Tap a loose piece to see who it could bring.</li>
     <li><strong>Earn hearts.</strong> Everyone living on a finished board earns one heart, up to three each. A zone has only a few boards, so full hearts take planning.</li>
+    <li><strong>Learn each zone's own tiles.</strong> One kind is fixed to every board, and another turns up in your hand. Tap one on the board to see what it does.</li>
     <li><strong>Use their moves.</strong> A resident with {B.COMFY} pieces it likes around it does one thing for you, once. Ditto can copy any resident's move.</li>
   </ol>
   <p>The board ends when it is full. You can replay any board with new pieces, then keep whichever result you prefer. Anyone you meet stays in the dex either way. {D.PERIODS[2]} comes round every few pieces, and some residents only come then.</p>

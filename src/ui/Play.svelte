@@ -9,6 +9,7 @@
   import { popIn } from './motion';
   import Piece from './Piece.svelte';
   import Sprite from './Sprite.svelte';
+  import Tiles from './Tiles.svelte';
   let { s, at, dex, help }: { s: E.State; at: NonNullable<typeof game.at>; dex: () => void; help: () => void } = $props();
 
   const ready = $derived(E.ready(s));
@@ -23,7 +24,7 @@
     if (document.querySelector('dialog[open]')) return;
     if (e.ctrlKey || e.metaKey) { if (e.key === 'z') { e.preventDefault(); game.undo(); } return; }
     if (e.altKey || e.repeat) return;
-    if (s.hand[+e.key - 1]) game.slot = +e.key - 1;
+    if (s.hand[+e.key - 1]) game.hold(+e.key - 1);
     else if (e.key === 'Escape') game.clear();
     else if (e.key === 'd') dex();
     else if (e.key === 'u') game.undo();
@@ -37,7 +38,7 @@
     <button aria-label="Back to the map" onclick={() => game.leave()}>Map</button>
     <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">{@html SKY_ICON[E.period(s)]}</svg>
     <div class="grow"><strong>{D.PERIODS[E.period(s)]}</strong><span class="dim">{E.untilNext(s)} to {D.PERIODS[(E.period(s) + 1) % 3].toLowerCase()}</span></div>
-    <div class="score"><strong>{D.ZONES[at.zone].name} {at.slot + 1}/{D.ZONES[at.zone].boards}</strong><span class="dim">{gain} {gain === 1 ? 'heart' : 'hearts'} here</span></div>
+    <div class="score"><strong><span class="zone">{D.ZONES[at.zone].name}</span> {at.slot + 1}/{D.ZONES[at.zone].boards}</strong><span class="dim">{gain} {gain === 1 ? 'heart' : 'hearts'} here</span></div>
     <button onclick={dex}>Dex</button>
     <button aria-label="How to play" onclick={help}>?</button>
   </header>
@@ -45,7 +46,7 @@
   <div class="play">
     <Board {s} />
     <div class="hand">
-      {#each s.hand as p, i (i)}<button class="held" aria-pressed={game.slot === i} aria-label="Hold {PIECE_NAME[p].toLowerCase()}" onclick={() => (game.slot = i)}>{#key p}<span in:popIn><Piece piece={p} size="var(--held, 48px)" /></span>{/key}</button>{/each}
+      {#each s.hand as p, i (i)}<button class="held" aria-pressed={game.slot === i} aria-label="Hold {PIECE_NAME[p].toLowerCase()}" onclick={() => game.hold(i)}>{#key p}<span in:popIn><Piece piece={p} size="var(--held, 48px)" /></span>{/key}</button>{/each}
       <div class="grow"></div>
       <button disabled={!game.canUndo} onclick={() => game.undo()}>Undo</button>
       <button class={{ main: game.full }} onclick={() => { if (game.full || sure) { sure = false; game.finish(); } else sure = true; }} onblur={() => (sure = false)}>{sure ? 'End now?' : 'Finish'}</button>
@@ -56,8 +57,11 @@
     {#if game.aiming}{const m = $derived(E.MOVES[game.aiming.skill])}
       <section class="card now" in:popIn><div class="row"><h2 class="grow">{m.name}</h2><button onclick={() => game.clear()}>Cancel</button></div>
         <p>{game.aiming.first === null ? m.text : 'Now choose where it goes'}.</p>
-        {#if m.pick}<div class="row">{#each E.PIECES as p (p)}<button class="held" aria-label={PIECE_NAME[p]} onclick={() => game.pick(p)}><Piece piece={p} size="44px" /></button>{/each}</div>{/if}
+        {#if m.pick}<div class="row">{#each E.dealt(at.zone) as p (p)}<button class="held" aria-label={PIECE_NAME[p]} onclick={() => game.pick(p)}><Piece piece={p} size="44px" /></button>{/each}</div>{/if}
       </section>
+    {:else if game.first >= 0}{const held = $derived(s.hand[game.slot])}
+      <section class="card now" in:popIn><div class="row"><h2 class="grow">{PIECE_NAME[held]}</h2><button onclick={() => game.clear()}>Cancel</button></div>
+        <p>{held === 'log' ? 'Now tap an empty square beside it for the other half.' : held === 'current' ? 'Tap a marked piece to push it, or the same square again to push nothing.' : 'Tap the piece again to cover it with rubble.'}</p></section>
     {:else if game.copying}
       <section class="card now" in:popIn><div class="row"><h2 class="grow">Ditto copies</h2><button onclick={() => game.clear()}>Cancel</button></div>
         {#each skills as k (k)}<button class="wide" onclick={() => game.use('Ditto', k)}><strong>{E.MOVES[k].name}</strong> <span class="dim">{E.MOVES[k].text}</span></button>{/each}</section>
@@ -81,6 +85,7 @@
         {#each ready as n (n)}<button class="move" title={E.MOVES[D.SPECIES[n].skill].text} aria-pressed={game.aiming?.by === n} onclick={() => game.use(n, D.SPECIES[n].skill)}><Sprite name={n} size={36} /><span><strong>{E.MOVES[D.SPECIES[n].skill].name}</strong><span class="dim">{n}</span></span></button>{/each}
       </div>
     </section>
+    <section><h2>Only in {D.ZONES[at.zone].name}</h2><Tiles zone={at.zone} /></section>
     <p class="dim">{left} {left === 1 ? 'square' : 'squares'} left. Lit hearts already come from other boards.</p>
   </div>
 </div>
@@ -96,6 +101,8 @@
   .look { flex: 1; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); font-weight: 400; } .look > span, .move > span:last-child { display: grid; line-height: 1.25; }
   .move { display: flex; align-items: center; gap: 8px; text-align: left; padding: 4px 12px 4px 6px; font-weight: 400; } .move[aria-pressed='true'] { border-color: var(--accent); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; font-size: 14px; } li { display: flex; align-items: center; gap: 8px; }
+  @media (max-width: 599px) { .zone { display: none; } .score strong::before { content: 'Board '; } }
+  @media (max-width: 380px) { header > svg { display: none; } }
   @media (max-width: 430px) { .game { --held: 40px; } header { gap: 6px; } header > svg { width: 24px; } header button { font-size: 15px; padding-inline: 8px; } .hand { gap: 2px; } .hand .held { padding: 2px; } .hand > button:not(.held) { padding-inline: 8px; font-size: 15px; } }
   @media (min-width: 900px) { .game { grid-template-columns: minmax(0, 1fr) 400px; gap: 16px 28px; } header { grid-column: 1 / -1; } }
 </style>

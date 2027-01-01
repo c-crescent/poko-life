@@ -1,5 +1,22 @@
 # Habitat game: design notes
 
+## Changed on 1 January 2027: the first five Kanto zones
+
+Meadow, Shore and Mountain are replaced by five zones with names from Kanto. Where the sections below disagree with this one, this one wins.
+
+| Zone | Residents | Boards | Fixed tile, on every board | Held tile, drawn into the hand |
+|---|---|---|---|---|
+| Pallet Fields | 12 | 6 | 3 berry bushes: count as grass or flowers | Path: joins the pieces on either side |
+| Viridian Forest | 11 | 5 | 3 ancient trees: count as a tree for every habitat touching them, never used up | Fallen log: covers two squares, each half counts as a tree |
+| Mt. Moon | 12 | 5 | 2 glowing crystals: at night count as any shared piece | Burrow: any two burrows touch, however far apart. The Cave needs two |
+| Cerulean Cape | 14 | 7 | 5 sandbars: needed as sand, or flooded with water | Current: counts as water, and can push a piece |
+| Rock Tunnel | 12 | 6 | 5 boulders: break into rock when someone moves in beside them | Rubble: counts as rock, and can cover a loose piece |
+
+- **Fixed tiles** land in new places on each board and are never dealt. They can't be moved, changed or covered, apart from what the table says. Smash can clear a boulder.
+- **Held tiles** are 1 in 6 of the pieces dealt. At least one habitat in each zone needs one.
+- **Board limits come from automatic players.** A casual one meets nearly everyone on a first pass but earns under 90% of the hearts. A careful one can earn them all with replays.
+- **Dex kept, hearts restarted.** Everyone met in the three earlier zones is still met. Eleven species have no zone yet, and wait for later ones: Abra, Farfetch'd, Staryu, Gastly, Dratini, Vulpix, Charmander, Charmeleon, Machop, Machoke and Magnemite.
+
 ## Changed on 1 January 2027: zone dexes and habitat boards
 
 The idle game wasn't fun, so the game is now a collecting puzzle. Where the notes below disagree with this section, this section wins.
