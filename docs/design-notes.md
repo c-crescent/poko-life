@@ -1,19 +1,27 @@
 # Habitat game: design notes
 
-## Changed on 1 January 2027: the habitat puzzle board
+## Changed on 1 January 2027: zone dexes and habitat boards
 
-The idle game wasn't fun, so the game is now a puzzle board. Where the notes below disagree with this section, this section wins.
+The idle game wasn't fun, so the game is now a collecting puzzle. Where the notes below disagree with this section, this section wins.
 
-- **No waiting.** Nothing runs on a timer, and nothing happens while the game is closed. Removed: gathering, resources, storage, building times, arrival odds, worker assignment, feeding, gifts, zones, Hurry and speed-ups.
-- **A board is 6 by 6.** The player holds 3 pieces (grass, flowers, water, tree, rock) and places one at a time. It ends when the board is full.
-- **A habitat is a layout of touching pieces,** in any shape. Inviting a resident uses those pieces up.
-- **Rarity is habitat size.** Rare residents need one more piece and very rare ones two more. A lower stage on the board takes one off.
-- **Hearts come from neighbours:** 1, plus 1 for each liked piece in the eight squares around the resident, up to 5. Total hearts are the score.
-- **Skills are one-use moves** that change the board. Ditto copies any resident's move.
-- **The day moves on every 5 pieces.** Some residents come only at night.
-- **The notebook lasts between boards.** Meeting more residents opens the other eight habitats.
-- **Kept:** the 40 residents, who comes to which habitat, what each type likes, no combat and no time pressure.
-- **Old saves are ignored,** as agreed.
+**Collecting**
+
+- **Regions hold zones, and each zone is separate:** its own dex, habitats, mix of pieces, boards and hearts. Nothing in one zone affects another. All zones are open from the start.
+- **Each species is in one zone,** with the rest of its line. So Poliwag is only in the Shore, and Charmander and Mankey are only in the Mountain.
+- **Each resident has 3 hearts.** Living on a finished board earns one.
+- **Boards are limited:** Meadow 5, Shore 6, Mountain 7. Meeting everyone should be fairly easy. Full hearts are the challenge.
+- **Any board can be replayed, with new pieces.** A board holds one result, so the player keeps either the old or the new one. Everyone met stays in the dex either way.
+
+**A board**
+
+- **No waiting.** Nothing runs on a timer, and nothing happens while the game is closed.
+- **6 by 6 squares.** The player holds 3 pieces and places one at a time. It ends when the board is full.
+- **A habitat is a group of touching pieces,** in any shape: 3 for a common resident, 5 for a rare one, 6 for a very rare one, and one fewer with a lower stage on the board. Inviting a resident uses the pieces up.
+- **Any resident of the zone can come on any of its boards.** Some come only at night, which comes round every few pieces.
+- **Skills are one-use moves.** A resident lends its move while 3 pieces it likes are around it. Ditto copies any resident's move.
+- **Undo goes back one step,** enough for a slip.
+
+**Gone:** gathering, resources, storage, building times, arrival odds, worker assignment, feeding, gifts, Hurry and speed-ups. Old saves are ignored.
 
 Last updated: 31 December 2026
 

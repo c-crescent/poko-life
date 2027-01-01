@@ -1,20 +1,20 @@
 /* The rules. No page, no clock, no Math.random. Plain JSON in, commands in.
    act(state, command) returns null or a message saying why not. */
-import { D, type HabitatName, type LandWord, type Skill, type SpeciesName, type Tier } from './data';
+import { D, type HabitatName, type LandWord, type Piece, type Skill, type SpeciesName, type Tier, type Zone } from './data';
 
-export const PIECES = ['grass', 'flower', 'water', 'tree', 'rock'] as const;
-export type Piece = (typeof PIECES)[number];
+export type { Piece };
+export const PIECES: Piece[] = ['grass', 'flower', 'water', 'tree', 'rock'];
 type Count = Partial<Record<Piece, number>>;
 
 /* ---------- numbers and layouts: tune the game here ---------- */
 export const B = {
-  SIDE: 6, HAND: 3, START_PIECES: 4, PER_BAG: 3, PERIOD: 5, MAX_HEARTS: 5,
+  SIDE: 6, HAND: 3, START_PIECES: 4, PERIOD: 5,
   /* Rarer residents want a bigger habitat: this many extra of its main piece. */
-  EXTRA: { common: 0, rare: 1, very: 2 } as Record<Tier, number>,
+  EXTRA: { common: 0, rare: 2, very: 3 } as Record<Tier, number>,
+  /* A resident lends its move while this many pieces it likes are around it. */
+  COMFY: 3,
   /* Ditto can copy one move to begin with, and once more after every few residents. */
   DITTO_EVERY: 4,
-  STARS: [16, 24, 32],
-  START: ['Tall Grass', 'Flower Bed', 'Sunny Garden', 'Quiet Clearing'] as HabitatName[],
 };
 /* What a habitat is made of. The pieces must touch along their edges, in any shape. The first one is the main piece. */
 export const LAYOUT: Record<HabitatName, Count> = {
@@ -42,15 +42,13 @@ export const MOVES: Record<Skill, { name: string; text: string; aim: 0 | 1 | 2; 
 export interface Cell { piece: Piece | null; of: SpeciesName | null }
 export interface Resident { at: number; hab: HabitatName; used: boolean }
 export interface State {
-  v: 1; rng: number; turn: number; skipped: number; cells: Cell[]; hand: Piece[]; bag: Piece[];
+  zone: Zone; rng: number; turn: number; skipped: number; cells: Cell[]; hand: Piece[]; bag: Piece[];
   mons: Partial<Record<SpeciesName, Resident>>; ditto: number;
-  /* Everyone ever met, kept from board to board. It decides which habitats are known. */
-  met: SpeciesName[]; fresh: SpeciesName[];
 }
-export interface Invite { hab: HabitatName; who: SpeciesName; cells: number[]; at: number; hearts: number }
+export interface Invite { hab: HabitatName; who: SpeciesName; cells: number[]; at: number; liked: number }
 export type Command =
   | { type: 'place'; slot: number; at: number }
-  | { type: 'invite'; hab: HabitatName; who: SpeciesName }
+  | { type: 'invite'; hab: HabitatName; who: SpeciesName; cells: number[] }
   | { type: 'move'; by: SpeciesName | 'Ditto'; skill: Skill; at?: number; to?: number; slot?: number; piece?: Piece };
 
 const names = (o: object) => Object.keys(o) as SpeciesName[];
@@ -60,16 +58,16 @@ function rand(s: State) {
   t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
-/* Pieces come from a shuffled bag with the same number of each, so no piece stays away for long. */
+/* Pieces come from a shuffled bag with the zone's own mix, so no piece stays away for long. */
 function draw(s: State): Piece {
   if (!s.bag.length) {
-    s.bag = PIECES.flatMap(p => Array<Piece>(B.PER_BAG).fill(p));
+    s.bag = PIECES.flatMap(p => Array<Piece>(D.ZONES[s.zone].bag[p] ?? 0).fill(p));
     for (let i = s.bag.length - 1; i > 0; i--) { const j = Math.floor(rand(s) * (i + 1)); [s.bag[i], s.bag[j]] = [s.bag[j], s.bag[i]]; }
   }
   return s.bag.pop()!;
 }
-export function create(seed: number, met: SpeciesName[] = []): State {
-  const s: State = { v: 1, rng: seed | 0, turn: 0, skipped: 0, cells: Array.from({ length: B.SIDE ** 2 }, () => ({ piece: null, of: null })), hand: [], bag: [], mons: {}, ditto: 1, met: [...met], fresh: [] };
+export function create(seed: number, zone: Zone): State {
+  const s: State = { zone, rng: seed | 0, turn: 0, skipped: 0, cells: Array.from({ length: B.SIDE ** 2 }, () => ({ piece: null, of: null })), hand: [], bag: [], mons: {}, ditto: 1 };
   for (let i = 0; i < B.START_PIECES;) { const c = s.cells[Math.floor(rand(s) * s.cells.length)]; if (!c.piece) { c.piece = draw(s); i++; } }
   while (s.hand.length < B.HAND) s.hand.push(draw(s));
   return s;
@@ -79,19 +77,17 @@ export function create(seed: number, met: SpeciesName[] = []): State {
 const at = (i: number) => [i % B.SIDE, Math.floor(i / B.SIDE)];
 const near = (reach: (dx: number, dy: number) => boolean) => Array.from({ length: B.SIDE ** 2 }, (_, i) =>
   Array.from({ length: B.SIDE ** 2 }, (_, j) => j).filter(j => { const [x, y] = at(i), [u, v] = at(j); return i !== j && reach(Math.abs(x - u), Math.abs(y - v)); }));
-const SIDES = near((x, y) => x + y === 1);
+export const SIDES = near((x, y) => x + y === 1);
 export const AROUND = near((x, y) => x < 2 && y < 2);
 
 export const period = (s: State) => (Math.floor(s.turn / B.PERIOD) + s.skipped) % 3;
 export const untilNext = (s: State) => B.PERIOD - (s.turn % B.PERIOD);
 export const empty = (s: State) => s.cells.filter(c => !c.piece).length;
-export const known = (met: SpeciesName[]) => [...B.START, ...D.MILESTONES.filter(([n, h]) => met.length >= n && !B.START.includes(h)).map(m => m[1])];
 export const likes = (who: SpeciesName) => [...new Set(D.SPECIES[who].types.map(t => GIVES[D.LIKES[t]]))];
-/* One heart for a home, and one for each liked piece around it. */
-const heartsAt = (s: State, who: SpeciesName, i: number) => { const l = likes(who); return Math.min(B.MAX_HEARTS, 1 + AROUND[i].filter(j => s.cells[j].piece && l.includes(s.cells[j].piece!)).length); };
-export const hearts = (s: State, who: SpeciesName) => heartsAt(s, who, s.mons[who]!.at);
-export const score = (s: State) => residents(s).reduce((a, n) => a + hearts(s, n), 0);
-export const stars = (s: State) => B.STARS.filter(n => score(s) >= n).length;
+const likedAt = (s: State, who: SpeciesName, i: number) => { const l = likes(who); return AROUND[i].filter(j => s.cells[j].piece && l.includes(s.cells[j].piece!)).length; };
+/* How many pieces it likes are around a resident, and whether that is enough to lend its move. */
+export const liked = (s: State, who: SpeciesName) => likedAt(s, who, s.mons[who]!.at);
+export const comfy = (s: State, who: SpeciesName) => liked(s, who) >= B.COMFY;
 
 /* What this resident needs. Its lower stage being here makes the habitat one piece smaller, but never under the basic layout. */
 export function needs(s: State, hab: HabitatName, who: SpeciesName, tier: Tier): Count {
@@ -99,36 +95,46 @@ export function needs(s: State, hab: HabitatName, who: SpeciesName, tier: Tier):
   out[main] = out[main]! + Math.max(0, B.EXTRA[tier] - (helped ? 1 : 0));
   return out;
 }
-const keyOf = (c: Count) => PIECES.map(p => c[p] ?? 0).join('');
-/* Every group of three to five loose, touching pieces, sorted by what it is made of. */
-function groups(s: State) {
-  const seen = new Set<string>(), out = new Map<string, number[][]>();
-  const visit = (g: number[]) => {
-    const id = g.join();
+const sum = (c: Count) => PIECES.reduce((a, p) => a + (c[p] ?? 0), 0);
+/* Every group of loose, touching pieces that is made of exactly `want`. */
+function groups(s: State, want: Count) {
+  const size = sum(want), seen = new Set<number>(), out: number[][] = [], left = { ...want };
+  // A group is known by the squares in it, one bit each.
+  const visit = (g: number[], id: number) => {
     if (seen.has(id)) return;
     seen.add(id);
-    if (g.length > 2) { const c: Count = {}; for (const i of g) c[s.cells[i].piece!] = (c[s.cells[i].piece!] ?? 0) + 1; const k = keyOf(c); if (!out.has(k)) out.set(k, []); out.get(k)!.push(g); }
-    if (g.length < 5) for (const i of g) for (const j of SIDES[i]) if (loose(s, j) && !g.includes(j)) visit([...g, j].sort((a, b) => a - b));
+    if (g.length === size) { out.push(g); return; }
+    for (const i of g) for (const j of SIDES[i]) if (!g.includes(j)) step(g, id, j);
   };
-  for (let i = 0; i < s.cells.length; i++) if (loose(s, i)) visit([i]);
+  const step = (g: number[], id: number, j: number) => {
+    const p = s.cells[j].piece;
+    if (!loose(s, j) || !left[p!]) return;
+    left[p!]!--; visit([...g, j], id + 2 ** j); left[p!]!++;
+  };
+  for (let i = 0; i < s.cells.length; i++) step([], 0, i);
   return out;
 }
 export const loose = (s: State, i: number) => !!s.cells[i]?.piece && !s.cells[i].of;
+const spot = (s: State, who: SpeciesName, cells: number[]) => cells.reduce((a, i) => (likedAt(s, who, i) > likedAt(s, who, a) ? i : a));
 
-/* Everyone who would come right now, each with the spot where it would be happiest. */
-export function invites(s: State): Invite[] {
-  const found = groups(s), out: Invite[] = [], night = period(s) === 2;
-  for (const hab of known(s.met)) for (const [who, tier, late] of D.HABITATS[hab].attracts) {
+/* Everyone who would come right now, each with its best pieces. With `near`, pieces that include that square come first. */
+export function invites(s: State, near = -1): Invite[] {
+  const out: Invite[] = [], night = period(s) === 2, memo = new Map<string, number[][]>();
+  for (const hab of D.ZONES[s.zone].habitats) for (const [who, tier, late] of D.HABITATS[hab].attracts) {
     if (who in s.mons || (late && !night)) continue;
-    let best: Invite | null = null;
-    for (const cells of found.get(keyOf(needs(s, hab, who, tier))) ?? []) for (const i of cells) { const h = heartsAt(s, who, i); if (!best || h > best.hearts) best = { hab, who, cells, at: i, hearts: h }; }
-    if (best) out.push(best);
+    const want = needs(s, hab, who, tier), key = PIECES.map(p => want[p] ?? 0).join('');
+    if (!memo.has(key)) memo.set(key, groups(s, want));
+    let best: Invite | null = null, top = -1;
+    for (const cells of memo.get(key)!) { const at = spot(s, who, cells), l = likedAt(s, who, at), rank = l + (cells.includes(near) ? 100 : 0); if (rank > top) { top = rank; best = { hab, who, cells, at, liked: l }; } }
+    const had = out.findIndex(v => v.who === who);
+    if (!best) continue;
+    // A species can come to two habitats. The smaller one shows.
+    if (had < 0) out.push(best); else if (best.cells.length < out[had].cells.length) out[had] = best;
   }
-  // A species can come to two habitats. Only its better offer shows.
-  return out.filter(a => !out.some(b => b.who === a.who && (b.hearts > a.hearts || (b.hearts === a.hearts && out.indexOf(b) < out.indexOf(a))))).sort((a, b) => b.hearts - a.hearts);
+  return out;
 }
-/* Moves still to be used: each resident's own, and Ditto's copy of any resident's. */
-export const ready = (s: State) => residents(s).filter(n => !s.mons[n]!.used);
+/* Residents comfortable enough to lend a move they haven't used. */
+export const ready = (s: State) => residents(s).filter(n => !s.mons[n]!.used && comfy(s, n));
 export const over = (s: State) => !empty(s);
 
 /* ---------- playing ---------- */
@@ -143,16 +149,17 @@ export function act(s: State, c: Command): string | null {
     return null;
   }
   if (c.type === 'invite') {
-    const v = invites(s).find(v => v.who === c.who && v.hab === c.hab);
-    if (!v) return 'They would not come right now.';
-    for (const i of v.cells) s.cells[i].of = v.who;
-    s.mons[v.who] = { at: v.at, hab: v.hab, used: false };
-    if (!s.met.includes(v.who)) { s.met.push(v.who); s.fresh.push(v.who); }
+    const info = D.ZONES[s.zone].habitats.includes(c.hab) && D.HABITATS[c.hab].attracts.find(a => a[0] === c.who);
+    if (!info || c.who in s.mons || (info[2] && period(s) !== 2)) return 'They would not come right now.';
+    const key = (a: number[]) => [...a].sort((x, y) => x - y).join();
+    if (!groups(s, needs(s, c.hab, c.who, info[1])).some(g => key(g) === key(c.cells))) return 'Those pieces do not make that habitat.';
+    s.mons[c.who] = { at: spot(s, c.who, c.cells), hab: c.hab, used: false };
+    for (const i of c.cells) s.cells[i].of = c.who;
     if (residents(s).length % B.DITTO_EVERY === 0) s.ditto++;
     return null;
   }
   const me = c.by === 'Ditto' ? null : s.mons[c.by];
-  if (c.by === 'Ditto' ? !s.ditto || !residents(s).some(n => D.SPECIES[n].skill === c.skill) : !me || me.used || D.SPECIES[c.by].skill !== c.skill) return 'That move is not ready.';
+  if (c.by === 'Ditto' ? !s.ditto || !residents(s).some(n => D.SPECIES[n].skill === c.skill) : !me || me.used || !comfy(s, c.by) || D.SPECIES[c.by].skill !== c.skill) return 'That move is not ready.';
   const i = c.at ?? -1, cell = s.cells[i], free = loose(s, i);
   switch (c.skill) {
     case 'gather': s.hand = s.hand.map(() => draw(s)); break;

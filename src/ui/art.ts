@@ -1,5 +1,5 @@
 /* Pictures and wording. Every sprite has a plain fallback, so the game still works if the sprites are removed. */
-import { D, type HabitatName, type PokeType, type SpeciesName } from '../rules/data';
+import { D, type HabitatName, type PokeType, type SpeciesName, type Zone } from '../rules/data';
 import type { Piece } from '../rules/engine';
 
 export const DEX: Record<SpeciesName | 'Ditto', number> = {
@@ -59,4 +59,10 @@ export const PIECE_ART: Record<Piece, [string, string]> = {
   water: ['#5ba9dc', '<path d="M5 14q5-5 10 0t10 0M23 25q5-5 10 0t10 0M7 37q5-5 10 0t10 0" fill="none" stroke="#d8f0fb" stroke-width="2.500" stroke-linecap="round"/><ellipse cx="36" cy="11" rx="6" ry="3.500" fill="#57ab6a"/><path d="m36 11 7-3v4z" fill="#5ba9dc"/>'],
   tree: ['#86b878', '<ellipse cx="24" cy="42" rx="15" ry="3.500" fill="#5f9160"/><path d="M21 42V30h6v12z" fill="#875a35"/><path d="M24 3 11 20h6L7 34h34L31 20h6z" fill="#2f7653"/><path d="M24 3 11 20h6L7 34h14z" fill="#3e8f66"/>'],
   rock: ['#d3c096', '<ellipse cx="25" cy="40" rx="19" ry="4" fill="#ab9a73"/><path d="M5 38 12 20l12-9 13 8 7 19z" fill="#8c8791"/><path d="m12 20 12-9 3 12-9 6z" fill="#bab5bf"/><path d="m27 23 10-4 7 19H30z" fill="#716c78"/>'],
+};
+/* A small view of each zone, 320 by 96. */
+export const ZONE_ART: Record<Zone, string> = {
+  meadow: '<path fill="#bfe3f2" d="M0 0h320v96H0z"/><circle cx="262" cy="26" r="13" fill="#ffd75e"/><path d="M0 62Q70 30 150 56T320 46v50H0z" fill="#a5d27a"/><path d="M0 76Q90 54 190 74t130-4v26H0z" fill="#7dba58"/><g fill="#e8658f"><circle cx="48" cy="80" r="4"/><circle cx="76" cy="86" r="4"/><circle cx="206" cy="84" r="4"/></g><g fill="#f4b23a"><circle cx="62" cy="76" r="4"/><circle cx="226" cy="78" r="4"/><circle cx="282" cy="86" r="4"/></g>',
+  shore: '<path fill="#cdeaf3" d="M0 0h320v96H0z"/><path d="M0 44h320v52H0z" fill="#5ba9dc"/><path d="M20 58q8-7 16 0t16 0M120 54q8-7 16 0t16 0M232 62q8-7 16 0t16 0" fill="none" stroke="#d8f0fb" stroke-width="3" stroke-linecap="round"/><path d="M0 84q80-20 170-4t150-8v24H0z" fill="#ecd7a3"/><path d="m196 44 12-16 20-4 16 20z" fill="#8c8791"/><path d="m208 28 20-4-6 12z" fill="#bab5bf"/>',
+  mountain: '<path fill="#d9dbee" d="M0 0h320v96H0z"/><path d="m-10 96 78-78 46 46 50-58 92 90z" fill="#8f8799"/><path d="m68 18-20 20 16-4 12 8 12-4zM164 6l-18 21 16-5 10 9 12-5z" fill="#fff"/><path d="m180 96 66-54 84 54z" fill="#756d80"/><path d="M0 86q90-14 170-2t150-4v16H0z" fill="#a89a6e"/><path d="m30 88 9-24 9 24zM46 90l8-20 8 20zM272 88l9-24 9 24z" fill="#2f7653"/>',
 };

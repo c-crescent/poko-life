@@ -10,12 +10,12 @@
 <Sheet title="How to play" {onclose}>
   <ol>
     <li><strong>Place pieces.</strong> Choose one from your hand, then tap an empty square.</li>
-    <li><strong>Build habitats.</strong> Touching pieces make one. Three grass is a Tall Grass: <Layout needs={{ grass: 3 }} /></li>
-    <li><strong>Invite someone, or wait.</strong> A bigger habitat brings a rarer resident. Residents can't share pieces, so each invitation uses some up.</li>
-    <li><strong>Make them happy.</strong> A resident has one heart, plus one for each piece it likes in the eight squares around it, up to {B.MAX_HEARTS}.</li>
-    <li><strong>Use their moves.</strong> Everyone who moves in can do one thing for you, once. Ditto can copy any of them.</li>
+    <li><strong>Form a habitat.</strong> The right pieces touching each other make one, in any shape. Three grass brings a common resident: <Layout needs={{ grass: 3 }} size="20px" /></li>
+    <li><strong>Invite someone, or keep building.</strong> Rarer residents need five or six pieces. An invitation uses its pieces up. Tap a loose piece to see who it could bring.</li>
+    <li><strong>Earn hearts.</strong> Everyone living on a finished board earns one heart, up to three each. A zone has only a few boards, so full hearts take planning.</li>
+    <li><strong>Use their moves.</strong> A resident with {B.COMFY} pieces it likes around it does one thing for you, once. Ditto can copy any resident's move.</li>
   </ol>
-  <p>The board ends when it is full. Your score is the hearts on it, and everyone you meet stays in the notebook and opens new habitats. {D.PERIODS[2]} comes round every few pieces, and some residents only come then.</p>
+  <p>The board ends when it is full. You can replay any board with new pieces, then keep whichever result you prefer. Anyone you meet stays in the dex either way. {D.PERIODS[2]} comes round every few pieces, and some residents only come then.</p>
   <dl>{#each skills as k (k)}<dt>{MOVES[k].name}</dt><dd>{MOVES[k].text}</dd>{/each}</dl>
 </Sheet>
 
