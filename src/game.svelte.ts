@@ -1,169 +1,153 @@
-/* The one running game: real time in, commands in, saves out. The rules stay in src/rules. */
-import { D, type HabitatName, type Res, type SpeciesName, type Zone } from './rules/data';
+/* The zones, and the board being played: selection, undo and saves. Nothing here runs on a timer. The rules stay in src/rules. */
+import type { SpeciesName, Skill, Zone } from './rules/data';
 import * as E from './rules/engine';
-import type { Command, Project, State, Task, Worker } from './rules/engine';
-import { RES_NAME, ZONES } from './ui/art';
+import * as P from './rules/progress';
+import { PIECE_NAME } from './ui/art';
+import type { Command, Invite, Piece, State } from './rules/engine';
 
-const KEY = 'habitat-prototype-1'; // Changing this name would lose every save.
-export type Panel = 'zone' | 'workers' | 'plans' | 'stores' | 'more';
-export interface Arrival { name: SpeciesName; hab: string; plans: HabitatName[]; group: string | null }
-export interface Report { minutes: number; visitors: number; got: [Res, number][] }
-
+const KEY = 'poko-life-zones-2', OLD = 'poko-life-zones-1';
+/* A move waiting for the player to choose where it goes. */
+export interface Aiming { by: SpeciesName | 'Ditto'; skill: Skill; first: number | null }
 const seed = () => Math.floor(Math.random() * 4294967296);
 
+/* What the last board brought, shown until the player moves on. */
+export interface Ending { here: SpeciesName[]; met: SpeciesName[]; before: number; replay: boolean }
+
 class Game {
-  s = $state<State>(E.create(seed()));
-  zone = $state<Zone>('meadow');
-  panel = $state<Panel>('zone');
-  view = $state<'plots' | 'projects'>('plots');
-  arrival = $state<Arrival | null>(null);
-  report = $state<Report | null>(null);
+  p = $state<P.Progress>(P.create());
+  /* The board on screen. None means the map is showing. */
+  at = $state<{ zone: Zone; slot: number } | null>(null);
+  /* The zone the map has open. */
+  spot = $state<Zone>('pallet');
+  /* Met before, but living in a zone that isn't built yet. They join its dex when it is. */
+  waiting: SpeciesName[] = [];
+  ending = $state<Ending | null>(null);
+  slot = $state(0);
+  chosen = $state<SpeciesName | null>(null);
+  near = $state(-1);
+  /* The square chosen for a piece that needs a second tap. */
+  first = $state(-1);
+  aiming = $state<Aiming | null>(null);
+  copying = $state(false);
+  looking = $state<SpeciesName | null>(null);
   note = $state('');
   noteId = $state(0);
-  /* Goes up when a different game is loaded, so the zone screen starts afresh instead of animating the change. */
-  epoch = $state(0);
-  /* Open in another tab. Only one tab may play, or they would overwrite each other's save. */
-  elsewhere = $state(false);
-  private playing = false;
-  private last = Date.now();
-  private noteTimer = 0;
+  private last = $state.raw<State | null>(null);
+  private timer = 0;
 
-  waiting = $derived(this.s.homes.filter(h => h.type === 'hab').filter(h => h.visitor));
-  gifts = $derived(E.keys(this.s.mons).filter(n => this.s.mons[n].gift));
-  idle = $derived(E.workers(this.s).filter(w => !E.taskOf(this.s, w)));
+  zone = $derived(this.at ? this.p[this.at.zone] : null);
+  s = $derived(this.at ? this.p[this.at.zone].slots[this.at.slot].play : null);
+  invites = $derived.by(() => {
+    if (!this.s) return [];
+    const need = (v: Invite) => (this.counts(v.who) ? 1 : 0);
+    return E.invites(this.s, this.near).sort((a, b) => need(b) - need(a) || b.cells.length - a.cells.length);
+  });
+  invite = $derived<Invite | null>(this.invites.find(v => v.who === this.chosen) ?? null);
+  /* Where that second tap can go. */
+  seconds = $derived(this.s && this.first >= 0 ? E.seconds(this.s, this.s.hand[this.slot], this.first) : []);
+  full = $derived(!!this.s && E.over(this.s));
+  canUndo = $derived(!!this.last);
 
-  say(text: string) {
-    this.note = text; this.noteId++;
-    clearTimeout(this.noteTimer);
-    this.noteTimer = window.setTimeout(() => (this.note = ''), 6000);
-  }
-  /* Returns true when the command worked. Otherwise the reason is shown. */
+  constructor() { this.load(); }
+  /* Hearts from the zone's other boards, so a replay isn't counted on top of the result it would replace. */
+  elsewhere(n: SpeciesName) { return this.at ? P.hearts(this.p[this.at.zone], n, { slot: this.at.slot, result: [] }) : 0; }
+  counts(n: SpeciesName) { return this.elsewhere(n) < P.MAX_HEARTS; }
+  say(text: string) { this.note = text; this.noteId++; clearTimeout(this.timer); this.timer = window.setTimeout(() => (this.note = ''), 3500); }
   act(c: Command) {
-    const problem = E.act(this.s, c);
-    if (problem) this.say(problem);
+    if (!this.s) return false;
+    const before = $state.snapshot(this.s) as State, problem = E.act(this.s, c);
+    if (problem) { this.say(problem); return false; }
+    this.last = before;
+    this.clear();
     this.save();
-    return !problem;
-  }
-  /* Starts a project. It needs a worker, so an idle Ditto goes to it at once. */
-  begin(c: Command) {
-    if (!this.act(c)) return false;
-    const p = this.s.projects[this.s.projects.length - 1], task: Task = { job: 'project', id: p.id };
-    const ditto = !this.s.ditto.task && !E.taskProblem(this.s, 'Ditto', task) && this.assign('Ditto', task);
-    if (this.view !== 'projects') this.say(ditto ? `${projectName(p)} started. Ditto is on it.` : `${projectName(p)} needs a worker. Send one from Projects.`);
     return true;
   }
-  assign(who: Worker, task: Task | null) { return this.act({ type: 'assign', who, task }); }
-  greet(id: number) {
-    const h = this.s.homes.find(h => h.id === id);
-    if (h?.type !== 'hab' || !h.visitor) return;
-    const name = h.visitor, plans = this.s.plans.length, groups = this.s.groups.length;
-    if (!this.act({ type: 'greet', home: id })) return;
-    this.zone = h.zone;
-    this.arrival = { name, hab: h.hab, plans: this.s.plans.slice(plans), group: this.s.groups[groups] ?? null };
+  /* One step back, for slips. */
+  undo() {
+    if (!this.last || !this.at) return;
+    this.p[this.at.zone].slots[this.at.slot].play = this.last; this.last = null; this.clear(); this.save();
   }
-  greetNext() { const h = this.waiting.find(h => h.zone === this.zone) ?? this.waiting[0]; if (h) this.greet(h.id); }
-  giftsIn(z: Zone) { return this.gifts.filter(n => E.home(this.s, this.s.mons[n].home)?.zone === z); }
-  /* All at once. One that doesn't fit in storage stays, and the rest are still taken. */
-  collectGifts(z: Zone) { for (const who of this.giftsIn(z)) this.act({ type: 'gift', who }); }
-  show(z: Zone) { if (this.s.zones[z]) this.zone = z; }
-  step(by: number) { const open = ZONES.filter(z => this.s.zones[z]), z = open[open.indexOf(this.zone) + by]; if (z) this.zone = z; }
+  clear() { this.chosen = this.aiming = this.looking = null; this.near = this.first = -1; this.copying = false; this.slot = Math.max(0, Math.min(this.slot, (this.s?.hand.length ?? 1) - 1)); }
 
-  /* ---------- time ---------- */
-  leave(minutes: number) {
-    // Long absences take many small steps, so they run on a plain copy.
-    const s = $state.snapshot(this.s) as State, before = { ...s.res }, had = this.waiting.length;
-    E.away(s, minutes);
-    this.s = s;
-    if (minutes < 4) return;
-    const got = E.keys(before).map((r): [Res, number] => [r, Math.floor(s.res[r] - before[r])]).filter(x => x[1] >= 1);
-    this.report = { minutes, visitors: this.waiting.length - had, got };
-  }
-  skip(minutes: number, away: boolean) { if (away) this.leave(minutes); else E.play(this.s, minutes); this.save(); }
-  /* Playing means the page is visible. Any gap over a minute (hidden, closed or asleep) counts as away. */
-  private catchUp() {
-    const now = Date.now(), m = Math.max(0, (now - this.last) / 60000);
-    this.last = now;
-    if (m > 1) this.leave(m); else E.play(this.s, m * this.s.speed);
-  }
-  start() {
-    setInterval(() => { if (this.playing && !document.hidden) this.catchUp(); }, 1000);
-    setInterval(() => this.save(), 10000);
-    document.addEventListener('visibilitychange', () => {
-      if (!this.playing) return;
-      if (document.hidden) { this.catchUp(); this.save(); }
-      else { const m = Math.max(0, (Date.now() - this.last) / 60000); this.last = Date.now(); this.leave(m); }
-    });
-    addEventListener('pagehide', () => this.save());
-    this.claim(false);
-    if (matchMedia('(display-mode: standalone)').matches) navigator.storage?.persist?.();
-  }
-  claim(steal: boolean) {
-    if (!navigator.locks) return this.load();
-    navigator.locks.request('poko-life', steal ? { steal } : { ifAvailable: true }, lock => {
-      this.elsewhere = !lock;
-      if (!lock) return;
-      this.load();
-      return new Promise(() => {}); // Held until this tab closes or another takes over.
-    }).catch(() => { this.playing = false; this.elsewhere = true; });
-  }
+  hold(slot: number) { this.slot = slot; this.first = -1; }
 
-  /* ---------- saves ---------- */
-  private load() {
-    let raw: string | null = null;
-    try { raw = localStorage.getItem(KEY); } catch { this.say('This browser is blocking saves. Copy your save code before you leave.'); }
-    this.last = Date.now();
-    if (raw) try {
-      const d = JSON.parse(raw);
-      this.s = E.unpack(d.code);
-      const m = (this.last - d.wall) / 60000;
-      if (m > 0) this.leave(m);
-    } catch {
-      localStorage.setItem(KEY + '-unreadable', raw);
-      this.say('Your save could not be read, so this is a new game. The old save was kept aside in this browser.');
+  /* One tap on the board: aim a move, place the held piece, or look at who lives there. */
+  tap(at: number) {
+    if (!this.s) return;
+    const a = this.aiming, c = this.s.cells[at];
+    if (a) {
+      if (E.MOVES[a.skill].aim === 2 && a.first === null) { if (E.loose(this.s, at)) a.first = at; else this.say('Choose a loose piece first.'); return; }
+      this.act({ type: 'move', by: a.by, skill: a.skill, slot: this.slot, ...(a.first === null ? { at } : { at: a.first, to: at }) });
+      return;
     }
-    this.playing = true;
+    const piece = this.s.hand[this.slot], first = this.first, place = (at: number, to?: number) => this.act({ type: 'place', slot: this.slot, at, to });
+    if (first >= 0) {
+      if (this.seconds.includes(at)) { place(first, at); return; }
+      if (at === first && piece !== 'log') { place(at); return; }
+      this.first = -1;
+      if (at === first) return;
+    }
+    const covers = c.piece && c.piece !== 'sand';
+    if (E.fits(this.s, piece, at) && !covers) {
+      const more = E.seconds(this.s, piece, at);
+      this.looking = this.chosen = null;
+      if (piece === 'log' && more.length === 1) place(at, more[0]); else if (more.length) this.first = at; else place(at);
+      return;
+    }
+    const was = this.chosen;
+    this.chosen = null;
+    if (c.of) { this.looking = this.looking === c.of ? null : c.of; return; }
+    // A loose piece shows who would come to it. Tapping again goes on to the next.
+    this.near = at;
+    const can = this.invites.filter(v => v.cells.includes(at)), v = can[(can.findIndex(v => v.who === was) + 1) % can.length];
+    if (E.fits(this.s, piece, at)) this.first = at;
+    if (v) this.chosen = v.who; else if (this.first < 0) this.say(c.piece! in E.TILES ? `${PIECE_NAME[c.piece!]}. ${E.TILES[c.piece as keyof typeof E.TILES]}.` : 'That square is taken. Choose an empty one.');
+  }
+  welcome(v: Invite) { if (this.act({ type: 'invite', hab: v.hab, who: v.who, cells: [...v.cells] })) this.looking = v.who; }
+  use(by: SpeciesName | 'Ditto', skill: Skill) {
+    this.clear();
+    if (E.MOVES[skill].aim || E.MOVES[skill].pick) this.aiming = { by, skill, first: null };
+    else this.act({ type: 'move', by, skill });
+  }
+  pick(piece: Piece) { const a = this.aiming; if (a) this.act({ type: 'move', by: a.by, skill: a.skill, piece }); }
+
+  /* ---------- going between boards ---------- */
+  open(zone: Zone, slot: number) {
+    P.open(zone, this.p[zone], slot, seed());
+    this.spot = zone; this.at = { zone, slot }; this.last = null; this.ending = null; this.slot = 0; this.clear(); this.save(); scrollTo(0, 0);
+  }
+  leave() { this.clear(); this.at = this.ending = this.last = null; this.save(); scrollTo(0, 0); }
+  finish() {
+    if (!this.at || !this.s) return;
+    const { zone, slot } = this.at, p = this.p[zone], here = E.residents(this.s), before = P.total(zone, p);
+    this.clear(); this.last = null;
+    const met = P.finish(p, slot);
+    this.ending = { here, met, before, replay: !!p.slots[slot].fresh };
     this.save();
   }
-  save() {
-    if (!this.playing) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ code: E.pack(this.s), wall: this.last })); } catch { /* Blocked or full. load() has already said so. */ }
+  /* After a replay: keep the new result, or the one from before. */
+  keep(replay: boolean) { if (this.at) P.choose(this.p[this.at.zone], this.at.slot, replay); this.leave(); }
+
+  private settle(met: SpeciesName[]) {
+    for (const n of met) { const z = P.ZONES.find(z => P.dex(z).includes(n)); if (!z) this.waiting.push(n); else if (!this.p[z].met.includes(n)) this.p[z].met.push(n); }
   }
-  code() { return E.pack(this.s); }
-  loadCode(code: string) {
-    try { this.s = E.unpack(code); } catch { this.say('That is not a save code from this game.'); return false; }
-    this.reset(); this.say('Save loaded.'); return true;
+  private load() {
+    try {
+      const read = (k: string) => JSON.parse(localStorage.getItem(k) ?? 'null'), d = read(KEY);
+      if (d?.v !== 1) {
+        // The three zones before these: everyone met is kept, hearts start again.
+        const old = read(OLD);
+        if (old?.v === 1) this.settle((Object.values(old.p) as P.ZoneProgress[]).flatMap(z => z.met));
+        return;
+      }
+      Object.assign(this.p, d.p);
+      this.settle(d.waiting ?? []);
+      if (P.ZONES.includes(d.spot)) this.spot = d.spot;
+      // A replay that was finished but never chosen: the better one is kept.
+      for (const z of P.ZONES) this.p[z].slots.forEach((s, i) => { if (s.fresh) P.choose(this.p[z], i, P.total(z, this.p[z], { slot: i, result: s.fresh }) > P.total(z, this.p[z])); });
+      if (d.at && this.p[d.at.zone as Zone]?.slots[d.at.slot]?.play) this.at = d.at;
+    } catch { /* Blocked or unreadable, so this is a new game. */ }
   }
-  fresh() { this.s = E.create(seed()); this.reset(); this.say('New game started.'); }
-  private reset() { this.view = 'plots'; this.epoch++; this.zone = 'meadow'; this.arrival = null; this.report = null; this.last = Date.now(); this.save(); }
+  save() { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, p: this.p, at: this.at, spot: this.spot, waiting: this.waiting })); } catch { /* It still plays, it just isn't kept. */ } }
 }
 export const game = new Game();
-
-/* ---------- wording shared by several screens ---------- */
-export const zoneName = (z: Zone) => D.ZONES[z].name;
-export function projectName(p: Project) {
-  switch (p.kind) {
-    case 'habitat': return p.hab;
-    case 'house': return 'House';
-    case 'upgrade': return `House for ${p.to}`;
-    case 'path': return `Path to the ${zoneName(p.zone)}`;
-    case 'terra': return p.name;
-    case 'demolish': return 'Demolish house';
-    case 'move': return `Move house to the ${zoneName(p.to)}`;
-    case 'decor': return p.name;
-  }
-}
-export const taskKey = (k: Task | null) => (k ? [k.job, 'id' in k ? k.id : '', 'res' in k ? k.res : '', 'zone' in k ? k.zone : '', 'fire' in k && k.fire ? 'fire' : ''].join('|') : '');
-/* Gathering is faster where the land favours the resource. */
-export const taskNote = (s: State, k: Task) => (k.job === 'gather' && E.gatherRate(s, k.zone, k.res) > D.RATE.gather ? 'favoured' : undefined);
-export function taskName(s: State, k: Task | null) {
-  if (!k) return 'Idle';
-  switch (k.job) {
-    case 'project': { const p = s.projects.find(p => p.id === k.id); return p ? (k.fire ? 'Make fire: ' : 'Work on: ') + projectName(p) + (p.kind === 'terra' ? `, ${zoneName(p.zone)}` : '') : 'Idle'; }
-    case 'gather': return `${RES_NAME[k.res]}, ${zoneName(k.zone)}`;
-    case 'craft': return `Craft ${k.res}`;
-    case 'fire': return `Cook ${D.MEALS[k.res].toLowerCase()}`;
-    case 'grow': return 'Grow crops';
-    case 'water': return 'Water crops';
-    case 'scout': return 'Scout for Star Pieces';
-  }
-}

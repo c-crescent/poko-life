@@ -1,16 +1,17 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { sheetIn, sheetOut } from './motion';
-  let { title, onclose, children }: { title: string; onclose: () => void; children: Snippet } = $props();
+  let { title, onclose, children, action = 'Close', quiet = false }: { title: string; onclose: () => void; children: Snippet; action?: string; quiet?: boolean } = $props();
+  // `quiet` sheets ask something, so a stray tap outside doesn't answer it.
   let gone = false;
   // The owner removes the sheet, and only then does it slide away. Closing it as it goes puts the focus back where it was.
   const open = (d: HTMLDialogElement) => { d.showModal(); return () => { gone = true; d.close(); }; };
   const leave = () => { if (!gone) onclose(); };
 </script>
 
-<dialog {@attach open} in:sheetIn|global out:sheetOut|global onclose={leave} oncancel={e => { if (e.target === e.currentTarget) { e.preventDefault(); leave(); } }} aria-label={title} onclick={e => { if (e.target === e.currentTarget) leave(); }}>
+<dialog {@attach open} in:sheetIn|global out:sheetOut|global onclose={leave} oncancel={e => { if (e.target === e.currentTarget) { e.preventDefault(); if (!quiet) leave(); } }} aria-label={title} onclick={e => { if (e.target === e.currentTarget && !quiet) leave(); }}>
   <div class="body">
-    <div class="row head"><h2 class="grow">{title}</h2><button onclick={leave}>Close</button></div>
+    <div class="row head"><h2 class="grow">{title}</h2><button onclick={leave}>{action}</button></div>
     {@render children()}
   </div>
 </dialog>

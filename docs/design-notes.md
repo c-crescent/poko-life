@@ -1,5 +1,45 @@
 # Habitat game: design notes
 
+## Changed on 1 January 2027: the first five Kanto zones
+
+Meadow, Shore and Mountain are replaced by five zones with names from Kanto. Where the sections below disagree with this one, this one wins.
+
+| Zone | Residents | Boards | Fixed tile, on every board | Held tile, drawn into the hand |
+|---|---|---|---|---|
+| Pallet Fields | 12 | 6 | 3 berry bushes: count as grass or flowers | Path: joins the pieces on either side |
+| Viridian Forest | 11 | 5 | 3 ancient trees: count as a tree for every habitat touching them, never used up | Fallen log: covers two squares, each half counts as a tree |
+| Mt. Moon | 12 | 5 | 2 glowing crystals: at night count as any shared piece | Burrow: any two burrows touch, however far apart. The Cave needs two |
+| Cerulean Cape | 14 | 7 | 5 sandbars: needed as sand, or flooded with water | Current: counts as water, and can push a piece |
+| Rock Tunnel | 12 | 6 | 5 boulders: break into rock when someone moves in beside them | Rubble: counts as rock, and can cover a loose piece |
+
+- **Fixed tiles** land in new places on each board and are never dealt. They can't be moved, changed or covered, apart from what the table says. Smash can clear a boulder.
+- **Held tiles** are 1 in 6 of the pieces dealt. At least one habitat in each zone needs one.
+- **Board limits come from automatic players.** A casual one meets nearly everyone on a first pass but earns under 90% of the hearts. A careful one can earn them all with replays.
+- **Dex kept, hearts restarted.** Everyone met in the three earlier zones is still met. Eleven species have no zone yet, and wait for later ones: Abra, Farfetch'd, Staryu, Gastly, Dratini, Vulpix, Charmander, Charmeleon, Machop, Machoke and Magnemite.
+
+## Changed on 1 January 2027: zone dexes and habitat boards
+
+The idle game wasn't fun, so the game is now a collecting puzzle. Where the notes below disagree with this section, this section wins.
+
+**Collecting**
+
+- **Regions hold zones, and each zone is separate:** its own dex, habitats, mix of pieces, boards and hearts. Nothing in one zone affects another. All zones are open from the start.
+- **Each species is in one zone,** with the rest of its line. So Poliwag is only in the Shore, and Charmander and Mankey are only in the Mountain.
+- **Each resident has 3 hearts.** Living on a finished board earns one.
+- **Boards are limited:** Meadow 5, Shore 6, Mountain 7. Meeting everyone should be fairly easy. Full hearts are the challenge.
+- **Any board can be replayed, with new pieces.** A board holds one result, so the player keeps either the old or the new one. Everyone met stays in the dex either way.
+
+**A board**
+
+- **No waiting.** Nothing runs on a timer, and nothing happens while the game is closed.
+- **6 by 6 squares.** The player holds 3 pieces and places one at a time. It ends when the board is full.
+- **A habitat is a group of touching pieces,** in any shape: 3 for a common resident, 5 for a rare one, 6 for a very rare one, and one fewer with a lower stage on the board. Inviting a resident uses the pieces up.
+- **Any resident of the zone can come on any of its boards.** Some come only at night, which comes round every few pieces.
+- **Skills are one-use moves.** A resident lends its move while 3 pieces it likes are around it. Ditto copies any resident's move.
+- **Undo goes back one step,** enough for a slip.
+
+**Gone:** gathering, resources, storage, building times, arrival odds, worker assignment, feeding, gifts, Hurry and speed-ups. Old saves are ignored.
+
 Last updated: 31 December 2026
 
 You are building this by hand. Claude only takes notes.
